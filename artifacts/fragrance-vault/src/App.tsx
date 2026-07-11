@@ -1,0 +1,45 @@
+import React from "react"
+import { AppLayout } from "./components/layout/AppLayout"
+import Dashboard from "./pages/Dashboard"
+import Collection from "./pages/Collection"
+import ProductDetail from "./pages/ProductDetail"
+import AddProduct from "./pages/AddProduct"
+import Layering from "./pages/Layering"
+
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { Toaster } from '@/components/ui/toaster'
+import { TooltipProvider } from '@/components/ui/tooltip'
+import NotFound from '@/pages/not-found'
+import { Route, Switch, Router as WouterRouter } from 'wouter'
+
+const queryClient = new QueryClient()
+
+function Router() {
+  return (
+    <AppLayout>
+      <Switch>
+        <Route path="/" component={Dashboard} />
+        <Route path="/collection" component={Collection} />
+        <Route path="/collection/:id" component={ProductDetail} />
+        <Route path="/add" component={AddProduct} />
+        <Route path="/layering" component={Layering} />
+        <Route component={NotFound} />
+      </Switch>
+    </AppLayout>
+  )
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+          <Router />
+        </WouterRouter>
+        <Toaster />
+      </TooltipProvider>
+    </QueryClientProvider>
+  )
+}
+
+export default App

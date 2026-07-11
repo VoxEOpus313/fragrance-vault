@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "Fragrance Vault"
+version = "1.0.0"
+id = "artifacts/fragrance-vault"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25716
+
+[services.development]
+run = "pnpm --filter @workspace/fragrance-vault run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/fragrance-vault", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/fragrance-vault/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25716"
+BASE_PATH = "/"

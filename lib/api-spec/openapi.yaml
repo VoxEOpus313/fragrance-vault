@@ -10,6 +10,12 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: products
+    description: Fragrance and grooming product inventory
+  - name: combos
+    description: Layering combinations
+  - name: dashboard
+    description: Summary and suggestion endpoints
 paths:
   /healthz:
     get:
@@ -24,6 +30,257 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: List products
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/ProductCategory"
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+    post:
+      operationId: createProduct
+      tags: [products]
+      summary: Create a product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: Get a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateProduct
+      tags: [products]
+      summary: Update a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteProduct
+      tags: [products]
+      summary: Delete a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /combos:
+    get:
+      operationId: listCombos
+      tags: [combos]
+      summary: List saved layering combinations
+      responses:
+        "200":
+          description: List of combos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Combo"
+    post:
+      operationId: createCombo
+      tags: [combos]
+      summary: Save a layering combination
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComboInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Combo"
+
+  /combos/{id}:
+    get:
+      operationId: getCombo
+      tags: [combos]
+      summary: Get a combo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Combo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Combo"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateCombo
+      tags: [combos]
+      summary: Update a combo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComboUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Combo"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteCombo
+      tags: [combos]
+      summary: Delete a combo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /combos/suggestions:
+    get:
+      operationId: getComboSuggestions
+      tags: [combos]
+      summary: Get auto-generated layering suggestions based on the current inventory
+      description: Returns computed (unsaved) layering suggestions built from complementary categories and overlapping/complementary scent notes across the user's inventory.
+      responses:
+        "200":
+          description: Suggested combinations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ComboSuggestion"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get inventory summary stats
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +291,305 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    ProductCategory:
+      type: string
+      enum:
+        - perfume
+        - cologne
+        - body_wash
+        - lotion
+        - cream
+        - beard_oil
+        - beard_butter
+        - beard_balm
+
+    ProductIntensity:
+      type: string
+      enum:
+        - light
+        - moderate
+        - strong
+
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        brand:
+          type: string
+        category:
+          $ref: "#/components/schemas/ProductCategory"
+        notes:
+          type: array
+          items:
+            type: string
+        intensity:
+          type: ["string", "null"]
+          enum: [light, moderate, strong, null]
+        volumeMl:
+          type: ["number", "null"]
+        amountRemainingPercent:
+          type: integer
+          minimum: 0
+          maximum: 100
+        price:
+          type: ["number", "null"]
+        purchaseDate:
+          type: ["string", "null"]
+          format: date
+        imageUrl:
+          type: ["string", "null"]
+        personalNotes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - brand
+        - category
+        - notes
+        - amountRemainingPercent
+        - createdAt
+
+    ProductInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        brand:
+          type: string
+          minLength: 1
+        category:
+          $ref: "#/components/schemas/ProductCategory"
+        notes:
+          type: array
+          items:
+            type: string
+        intensity:
+          type: ["string", "null"]
+          enum: [light, moderate, strong, null]
+        volumeMl:
+          type: ["number", "null"]
+        amountRemainingPercent:
+          type: integer
+          minimum: 0
+          maximum: 100
+        price:
+          type: ["number", "null"]
+        purchaseDate:
+          type: ["string", "null"]
+          format: date
+        imageUrl:
+          type: ["string", "null"]
+        personalNotes:
+          type: ["string", "null"]
+      required:
+        - name
+        - brand
+        - category
+
+    ProductUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        brand:
+          type: string
+          minLength: 1
+        category:
+          $ref: "#/components/schemas/ProductCategory"
+        notes:
+          type: array
+          items:
+            type: string
+        intensity:
+          type: ["string", "null"]
+          enum: [light, moderate, strong, null]
+        volumeMl:
+          type: ["number", "null"]
+        amountRemainingPercent:
+          type: integer
+          minimum: 0
+          maximum: 100
+        price:
+          type: ["number", "null"]
+        purchaseDate:
+          type: ["string", "null"]
+          format: date
+        imageUrl:
+          type: ["string", "null"]
+        personalNotes:
+          type: ["string", "null"]
+
+    ComboOccasion:
+      type: string
+      enum:
+        - daily
+        - evening
+        - special
+        - workout
+        - date
+
+    ComboSeason:
+      type: string
+      enum:
+        - spring
+        - summer
+        - fall
+        - winter
+        - any
+
+    Combo:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        productIds:
+          type: array
+          items:
+            type: integer
+        occasion:
+          type: ["string", "null"]
+          enum: [daily, evening, special, workout, date, null]
+        season:
+          type: ["string", "null"]
+          enum: [spring, summer, fall, winter, any, null]
+        rating:
+          type: ["integer", "null"]
+          minimum: 1
+          maximum: 5
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - productIds
+        - createdAt
+
+    ComboInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        productIds:
+          type: array
+          items:
+            type: integer
+          minItems: 1
+        occasion:
+          type: ["string", "null"]
+          enum: [daily, evening, special, workout, date, null]
+        season:
+          type: ["string", "null"]
+          enum: [spring, summer, fall, winter, any, null]
+        rating:
+          type: ["integer", "null"]
+          minimum: 1
+          maximum: 5
+        notes:
+          type: ["string", "null"]
+      required:
+        - name
+        - productIds
+
+    ComboUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        productIds:
+          type: array
+          items:
+            type: integer
+          minItems: 1
+        occasion:
+          type: ["string", "null"]
+          enum: [daily, evening, special, workout, date, null]
+        season:
+          type: ["string", "null"]
+          enum: [spring, summer, fall, winter, any, null]
+        rating:
+          type: ["integer", "null"]
+          minimum: 1
+          maximum: 5
+        notes:
+          type: ["string", "null"]
+
+    ComboSuggestion:
+      type: object
+      properties:
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        sharedNotes:
+          type: array
+          items:
+            type: string
+        reason:
+          type: string
+      required:
+        - products
+        - sharedNotes
+        - reason
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalProducts:
+          type: integer
+        categoryCounts:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryCount"
+        lowStockCount:
+          type: integer
+        lowStockProducts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        recentlyAdded:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        savedComboCount:
+          type: integer
+      required:
+        - totalProducts
+        - categoryCounts
+        - lowStockCount
+        - lowStockProducts
+        - recentlyAdded
+        - savedComboCount
+
+    CategoryCount:
+      type: object
+      properties:
+        category:
+          $ref: "#/components/schemas/ProductCategory"
+        count:
+          type: integer
+      required:
+        - category
+        - count
