@@ -48,7 +48,7 @@ export default function ProductDetail() {
     }
   }, [product, isEditing])
 
-  if (isLoading) return <div className="p-8 animate-pulse text-xl font-serif text-muted-foreground">Opening vault...</div>
+  if (isLoading) return <div className="p-8 animate-pulse text-xl font-serif text-muted-foreground">Opening collection...</div>
   if (isError || !product) return <div className="p-8 text-destructive">Failed to load product.</div>
 
   const handleSave = () => {
@@ -71,7 +71,7 @@ export default function ProductDetail() {
     if (confirm("Are you sure you want to remove this from your collection?")) {
       deleteProduct.mutate({ id }, {
         onSuccess: () => {
-          toast({ title: "Removed", description: "Product removed from vault." })
+          toast({ title: "Removed", description: "Product removed from collection." })
           setLocation("/collection")
         }
       })
@@ -180,7 +180,7 @@ export default function ProductDetail() {
             </Card>
             
             <div className="text-xs text-center text-muted-foreground">
-              Added to vault on {new Date(product.createdAt).toLocaleDateString()}
+              Added to collection on {new Date(product.createdAt).toLocaleDateString()}
             </div>
           </div>
         </div>

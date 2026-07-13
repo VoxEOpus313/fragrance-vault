@@ -26,7 +26,7 @@ export default function Collection() {
         <div className="space-y-2">
           <h1 className="text-4xl md:text-5xl font-serif text-foreground tracking-tight">The Collection</h1>
           <p className="text-lg text-muted-foreground max-w-2xl">
-            Browse your entire apothecary inventory.
+            Browse your entire fragrance wardrobe.
           </p>
         </div>
         <Link href="/add">

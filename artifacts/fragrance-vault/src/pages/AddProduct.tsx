@@ -79,7 +79,7 @@ export default function AddProduct() {
       onError: () => {
         toast({
           title: "Error",
-          description: "Could not add product to the vault.",
+          description: "Could not add product to the collection.",
           variant: "destructive"
         })
       }
@@ -95,8 +95,8 @@ export default function AddProduct() {
           </Button>
         </Link>
         <div className="space-y-1">
-          <h1 className="text-3xl font-serif text-foreground">Add to Vault</h1>
-          <p className="text-muted-foreground text-sm">Catalog a new addition to your apothecary.</p>
+          <h1 className="text-3xl font-serif text-foreground">Add to Vincere</h1>
+          <p className="text-muted-foreground text-sm">Catalog a new addition to your collection.</p>
         </div>
       </div>
 
@@ -246,7 +246,7 @@ export default function AddProduct() {
               <Button type="button" variant="outline">Cancel</Button>
             </Link>
             <Button type="submit" disabled={createProduct.isPending} className="min-w-[120px]">
-              {createProduct.isPending ? "Saving..." : <><Save size={16} className="mr-2" /> Save to Vault</>}
+              {createProduct.isPending ? "Saving..." : <><Save size={16} className="mr-2" /> Save to Collection</>}
             </Button>
           </div>
         </Card>

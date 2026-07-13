@@ -32,7 +32,7 @@ export default function Dashboard() {
       <header className="space-y-2">
         <h1 className="text-4xl md:text-5xl font-serif text-foreground tracking-tight">Your Collection</h1>
         <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed">
-          An overview of your apothecary. Discover new combinations and keep track of your signature scents.
+          An overview of your collection. Discover new combinations and keep track of your signature scents.
         </p>
       </header>
 

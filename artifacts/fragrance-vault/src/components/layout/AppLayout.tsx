@@ -23,7 +23,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <Beaker size={18} strokeWidth={2.5} />
             </div>
             <span className="font-serif text-2xl font-semibold tracking-tight text-foreground">
-              Vault
+              Vincere
             </span>
           </Link>
         </div>
