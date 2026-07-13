@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { MatchCategory } from './matchCategory';
 
 export interface LayeringAnalysis {
   productIds: number[];
@@ -13,7 +14,10 @@ export interface LayeringAnalysis {
      * @maximum 100
      */
   compatibilityScore: number;
+  matchCategory: MatchCategory;
   reason: string;
+  /** Short, explainable bullet points describing why this combination received its score. */
+  reasons: string[];
   sharedNotes: string[];
   complementaryNotes: string[];
   conflicts: string[];

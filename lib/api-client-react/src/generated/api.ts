@@ -32,7 +32,9 @@ import type {
   ListProductsParams,
   Product,
   ProductInput,
-  ProductUpdate
+  ProductUpdate,
+  RecommendationList,
+  RecommendationRequest
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -733,6 +735,78 @@ export const useAnalyzeLayering = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getAnalyzeLayeringMutationOptions(options));
+    }
+
+export const getGetLayeringRecommendationsUrl = () => {
+
+
+
+
+  return `/api/combos/recommendations`
+}
+
+/**
+ * Scores every viable combination in the collection (rather than picking randomly) and returns the five highest-scoring results for the requested recommendation type (an occasion, a season, "high compliment factor", or "signature scent").
+ * @summary Get the top-scoring layering recommendations for a use case
+ */
+export const getLayeringRecommendations = async (recommendationRequest: RecommendationRequest, options?: RequestInit): Promise<RecommendationList> => {
+
+  return customFetch<RecommendationList>(getGetLayeringRecommendationsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(recommendationRequest)
+  }
+);}
+
+
+
+
+
+export const getGetLayeringRecommendationsMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getLayeringRecommendations>>, TError,{data: BodyType<RecommendationRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof getLayeringRecommendations>>, TError,{data: BodyType<RecommendationRequest>}, TContext> => {
+
+const mutationKey = ['getLayeringRecommendations'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getLayeringRecommendations>>, {data: BodyType<RecommendationRequest>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  getLayeringRecommendations(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GetLayeringRecommendationsMutationResult = NonNullable<Awaited<ReturnType<typeof getLayeringRecommendations>>>
+    export type GetLayeringRecommendationsMutationBody = BodyType<RecommendationRequest>
+    export type GetLayeringRecommendationsMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Get the top-scoring layering recommendations for a use case
+ */
+export const useGetLayeringRecommendations = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getLayeringRecommendations>>, TError,{data: BodyType<RecommendationRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof getLayeringRecommendations>>,
+        TError,
+        {data: BodyType<RecommendationRequest>},
+        TContext
+      > => {
+      return useMutation(getGetLayeringRecommendationsMutationOptions(options));
     }
 
 export const getGetComboUrl = (id: number,) => {

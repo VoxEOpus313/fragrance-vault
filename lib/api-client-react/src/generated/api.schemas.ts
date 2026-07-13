@@ -327,6 +327,17 @@ export interface LayeringAnalysisInput {
   beardProductId?: number | null;
 }
 
+export type MatchCategory = typeof MatchCategory[keyof typeof MatchCategory];
+
+
+export const MatchCategory = {
+  Excellent_Match: 'Excellent Match',
+  Very_Good: 'Very Good',
+  Good: 'Good',
+  Experimental: 'Experimental',
+  Avoid: 'Avoid',
+} as const;
+
 export interface LayeringAnalysis {
   productIds: number[];
   /**
@@ -334,7 +345,10 @@ export interface LayeringAnalysis {
      * @maximum 100
      */
   compatibilityScore: number;
+  matchCategory: MatchCategory;
   reason: string;
+  /** Short, explainable bullet points describing why this combination received its score. */
+  reasons: string[];
   sharedNotes: string[];
   complementaryNotes: string[];
   conflicts: string[];
@@ -343,6 +357,31 @@ export interface LayeringAnalysis {
   temperatureRange: string;
   longevity: string;
   projection: string;
+}
+
+export type RecommendationType = typeof RecommendationType[keyof typeof RecommendationType];
+
+
+export const RecommendationType = {
+  office: 'office',
+  casual: 'casual',
+  date_night: 'date_night',
+  formal: 'formal',
+  summer: 'summer',
+  winter: 'winter',
+  spring: 'spring',
+  fall: 'fall',
+  high_compliment: 'high_compliment',
+  signature_scent: 'signature_scent',
+} as const;
+
+export interface RecommendationRequest {
+  type: RecommendationType;
+}
+
+export interface RecommendationList {
+  type: RecommendationType;
+  results: LayeringAnalysis[];
 }
 
 export interface CategoryCount {

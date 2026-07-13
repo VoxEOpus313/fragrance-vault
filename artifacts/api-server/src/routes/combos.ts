@@ -14,8 +14,10 @@ import {
   GetComboSuggestionsResponse,
   AnalyzeLayeringBody,
   AnalyzeLayeringResponse,
+  GetLayeringRecommendationsBody,
+  GetLayeringRecommendationsResponse,
 } from "@workspace/api-zod";
-import { generateComboSuggestions, analyzeLayering } from "../lib/layering";
+import { generateComboSuggestions, analyzeLayering, rankRecommendations } from "../lib/layering";
 
 const router: IRouter = Router();
 
@@ -92,6 +94,24 @@ router.post("/combos/analyze", async (req, res): Promise<void> => {
     AnalyzeLayeringResponse.parse({
       productIds: [primary.id, ...secondary.map((p) => p.id)],
       ...analysis,
+    }),
+  );
+});
+
+router.post("/combos/recommendations", async (req, res): Promise<void> => {
+  const parsed = GetLayeringRecommendationsBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const allProducts = await db.select().from(productsTable);
+  const results = rankRecommendations(allProducts, parsed.data.type, 5);
+
+  res.json(
+    GetLayeringRecommendationsResponse.parse({
+      type: parsed.data.type,
+      results,
     }),
   );
 });

@@ -211,6 +211,32 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /combos/recommendations:
+    post:
+      operationId: getLayeringRecommendations
+      tags: [combos]
+      summary: Get the top-scoring layering recommendations for a use case
+      description: Scores every viable combination in the collection (rather than picking randomly) and returns the five highest-scoring results for the requested recommendation type (an occasion, a season, "high compliment factor", or "signature scent").
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecommendationRequest"
+      responses:
+        "200":
+          description: Top recommendations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecommendationList"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /combos/{id}:
     get:
       operationId: getCombo
@@ -598,6 +624,10 @@ components:
       required:
         - primaryProductId
 
+    MatchCategory:
+      type: string
+      enum: ["Excellent Match", "Very Good", "Good", "Experimental", "Avoid"]
+
     LayeringAnalysis:
       type: object
       properties:
@@ -609,8 +639,15 @@ components:
           type: integer
           minimum: 0
           maximum: 100
+        matchCategory:
+          $ref: "#/components/schemas/MatchCategory"
         reason:
           type: string
+        reasons:
+          type: array
+          description: Short, explainable bullet points describing why this combination received its score.
+          items:
+            type: string
         sharedNotes:
           type: array
           items:
@@ -640,7 +677,9 @@ components:
       required:
         - productIds
         - compatibilityScore
+        - matchCategory
         - reason
+        - reasons
         - sharedNotes
         - complementaryNotes
         - conflicts
@@ -649,6 +688,41 @@ components:
         - temperatureRange
         - longevity
         - projection
+
+    RecommendationType:
+      type: string
+      enum:
+        - office
+        - casual
+        - date_night
+        - formal
+        - summer
+        - winter
+        - spring
+        - fall
+        - high_compliment
+        - signature_scent
+
+    RecommendationRequest:
+      type: object
+      properties:
+        type:
+          $ref: "#/components/schemas/RecommendationType"
+      required:
+        - type
+
+    RecommendationList:
+      type: object
+      properties:
+        type:
+          $ref: "#/components/schemas/RecommendationType"
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/LayeringAnalysis"
+      required:
+        - type
+        - results
 
     DashboardSummary:
       type: object

@@ -1,1 +1,2 @@
 - [Rule-based "AI" features](rule-based-ai-features.md) — this codebase labels deterministic note/family-overlap heuristics as "AI" (no LLM calls); follow that pattern for new "AI"-branded analysis features here.
+- [Rank-then-cap score ties](rank-then-cap-score-ties.md) — when clamping a summed score for display, sort/rank by the unclamped raw score to avoid arbitrary ties.

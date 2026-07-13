@@ -22,15 +22,36 @@ const SCENTED_CATEGORIES = new Set([
   "beard_balm",
 ]);
 
+const FRAGRANCE_CATEGORIES = new Set(["perfume", "cologne"]);
+const SECONDARY_CATEGORIES = new Set([
+  "body_wash",
+  "lotion",
+  "cream",
+  "beard_oil",
+  "beard_butter",
+  "beard_balm",
+]);
+
 export interface ComboSuggestionResult {
   products: Product[];
   sharedNotes: string[];
   reason: string;
 }
 
+export type MatchCategory =
+  | "Excellent Match"
+  | "Very Good"
+  | "Good"
+  | "Experimental"
+  | "Avoid";
+
 export interface LayeringAnalysisResult {
   compatibilityScore: number;
+  /** Unclamped internal score used to break ties among 100-capped results when ranking. Not part of the public API shape (stripped by response validation). */
+  rawScore: number;
+  matchCategory: MatchCategory;
   reason: string;
+  reasons: string[];
   sharedNotes: string[];
   complementaryNotes: string[];
   conflicts: string[];
@@ -40,6 +61,22 @@ export interface LayeringAnalysisResult {
   longevity: string;
   projection: string;
 }
+
+export interface RankedRecommendation extends LayeringAnalysisResult {
+  productIds: number[];
+}
+
+export type RecommendationType =
+  | "office"
+  | "casual"
+  | "date_night"
+  | "formal"
+  | "summer"
+  | "winter"
+  | "spring"
+  | "fall"
+  | "high_compliment"
+  | "signature_scent";
 
 function normalizeNotes(notes: string[]): string[] {
   return notes.map((n) => n.trim().toLowerCase()).filter(Boolean);
@@ -51,185 +88,529 @@ function sharedNotesBetween(a: Product, b: Product): string[] {
   return notesB.filter((n) => notesA.has(n));
 }
 
-// Broad scent-note families used to reason about harmony between products,
-// independent of exact note-string matches (e.g. "bergamot" and "lemon"
-// are both "fresh" even though they're different literal notes).
-const NOTE_FAMILIES: Record<string, string[]> = {
-  fresh: [
-    "bergamot", "lemon", "lime", "citrus", "grapefruit", "mandarin", "orange",
-    "aquatic", "marine", "sea salt", "ozonic", "green", "mint", "neroli",
-    "petitgrain", "verbena", "pineapple", "cucumber",
-  ],
-  floral: [
-    "rose", "jasmine", "iris", "violet", "lavender", "orange blossom",
-    "ylang", "geranium", "peony", "lily", "mimosa", "narcissus", "cyclamen",
-  ],
-  woody: [
-    "cedar", "sandalwood", "vetiver", "oud", "patchouli", "oakmoss",
-    "guaiac", "wood", "birch",
-  ],
-  spicy_oriental: [
-    "amber", "tonka", "cinnamon", "saffron", "cardamom", "benzoin",
-    "labdanum", "musk", "incense", "pepper", "ginger", "clove", "spice",
-    "nutmeg", "coumarin", "leather", "tobacco",
-  ],
-  gourmand_sweet: [
-    "vanilla", "caramel", "sugar", "chocolate", "cocoa", "praline",
-    "almond", "honey", "coconut",
-  ],
-  fruity: [
-    "cherry", "pear", "apple", "peach", "plum", "berry", "fig", "tropical",
-  ],
+// ---------------------------------------------------------------------------
+// Fragrance family taxonomy
+// ---------------------------------------------------------------------------
+// Every family carries: the keywords used to detect it from free-text notes,
+// its typical note "tier" (top/heart/base, i.e. how quickly it evaporates),
+// which seasons it tends to suit, and how well it fits common occasions.
+// This is the backbone of the whole rule-based scoring engine below.
+
+export type Family =
+  | "citrus"
+  | "fresh"
+  | "aquatic"
+  | "aromatic"
+  | "green"
+  | "floral"
+  | "fruity"
+  | "gourmand"
+  | "woody"
+  | "amber"
+  | "leather"
+  | "tobacco"
+  | "vanilla"
+  | "musk"
+  | "oud"
+  | "spicy"
+  | "resinous";
+
+export type Tier = "top" | "heart" | "base";
+
+interface OccasionAffinity {
+  office: number;
+  casual: number;
+  date_night: number;
+  formal: number;
+}
+
+interface FamilyDef {
+  label: string;
+  keywords: string[];
+  tier: Tier;
+  seasons: Array<"spring" | "summer" | "fall" | "winter">;
+  occasions: OccasionAffinity;
+}
+
+export const FAMILY_DEFS: Record<Family, FamilyDef> = {
+  citrus: {
+    label: "citrus",
+    keywords: ["bergamot", "lemon", "lime", "orange", "grapefruit", "mandarin", "citrus", "yuzu", "citron"],
+    tier: "top",
+    seasons: ["spring", "summer"],
+    occasions: { office: 3, casual: 3, date_night: 1, formal: 1 },
+  },
+  fresh: {
+    label: "fresh",
+    keywords: ["fresh", "crisp", "clean", "linen", "cotton", "ozonic"],
+    tier: "top",
+    seasons: ["spring", "summer"],
+    occasions: { office: 3, casual: 3, date_night: 1, formal: 1 },
+  },
+  aquatic: {
+    label: "aquatic",
+    keywords: ["aquatic", "marine", "sea salt", "ocean", "water", "seaweed", "rain"],
+    tier: "top",
+    seasons: ["summer"],
+    occasions: { office: 2, casual: 3, date_night: 1, formal: 0 },
+  },
+  aromatic: {
+    label: "aromatic",
+    keywords: ["lavender", "rosemary", "sage", "basil", "thyme", "mint", "peppermint", "fougere", "herbal", "geranium"],
+    tier: "heart",
+    seasons: ["spring", "fall"],
+    occasions: { office: 2, casual: 2, date_night: 1, formal: 2 },
+  },
+  green: {
+    label: "green",
+    keywords: ["green", "grass", "galbanum", "fig leaf", "violet leaf", "tomato leaf", "tea"],
+    tier: "top",
+    seasons: ["spring"],
+    occasions: { office: 2, casual: 3, date_night: 0, formal: 1 },
+  },
+  floral: {
+    label: "floral",
+    keywords: ["rose", "jasmine", "iris", "violet", "ylang", "peony", "lily", "mimosa", "narcissus", "orange blossom", "neroli", "magnolia", "tuberose", "dahlia", "petitgrain"],
+    tier: "heart",
+    seasons: ["spring", "summer"],
+    occasions: { office: 1, casual: 2, date_night: 2, formal: 2 },
+  },
+  fruity: {
+    label: "fruity",
+    keywords: ["cherry", "pear", "apple", "peach", "plum", "berry", "fig", "apricot", "mango", "pineapple", "tropical", "melon"],
+    tier: "top",
+    seasons: ["spring", "summer"],
+    occasions: { office: 1, casual: 3, date_night: 1, formal: 0 },
+  },
+  gourmand: {
+    label: "gourmand",
+    keywords: ["caramel", "sugar", "chocolate", "cocoa", "praline", "almond", "honey", "coconut", "marshmallow", "gourmand"],
+    tier: "heart",
+    seasons: ["fall", "winter"],
+    occasions: { office: 0, casual: 2, date_night: 3, formal: 1 },
+  },
+  woody: {
+    label: "woody",
+    keywords: ["cedar", "sandalwood", "vetiver", "oakmoss", "guaiac", "birch", "wood", "cypress", "patchouli"],
+    tier: "base",
+    seasons: ["fall", "winter"],
+    occasions: { office: 2, casual: 2, date_night: 2, formal: 3 },
+  },
+  amber: {
+    label: "amber",
+    keywords: ["amber", "labdanum", "ambergris", "ambroxan"],
+    tier: "base",
+    seasons: ["fall", "winter"],
+    occasions: { office: 1, casual: 1, date_night: 3, formal: 3 },
+  },
+  leather: {
+    label: "leather",
+    keywords: ["leather", "suede"],
+    tier: "base",
+    seasons: ["fall", "winter"],
+    occasions: { office: 1, casual: 1, date_night: 2, formal: 3 },
+  },
+  tobacco: {
+    label: "tobacco",
+    keywords: ["tobacco", "pipe tobacco"],
+    tier: "base",
+    seasons: ["fall", "winter"],
+    occasions: { office: 0, casual: 1, date_night: 3, formal: 3 },
+  },
+  vanilla: {
+    label: "vanilla",
+    keywords: ["vanilla", "tonka", "benzoin", "coumarin"],
+    tier: "base",
+    seasons: ["fall", "winter"],
+    occasions: { office: 0, casual: 2, date_night: 3, formal: 1 },
+  },
+  musk: {
+    label: "musk",
+    keywords: ["musk", "white musk"],
+    tier: "base",
+    seasons: ["spring", "summer", "fall", "winter"],
+    occasions: { office: 2, casual: 2, date_night: 2, formal: 2 },
+  },
+  oud: {
+    label: "oud",
+    keywords: ["oud", "agarwood", "aoud"],
+    tier: "base",
+    seasons: ["fall", "winter"],
+    occasions: { office: 0, casual: 1, date_night: 2, formal: 3 },
+  },
+  spicy: {
+    label: "spicy",
+    keywords: ["pepper", "cinnamon", "cardamom", "clove", "saffron", "ginger", "nutmeg", "spice", "pink pepper", "chili"],
+    tier: "heart",
+    seasons: ["fall", "winter"],
+    occasions: { office: 1, casual: 2, date_night: 3, formal: 2 },
+  },
+  resinous: {
+    label: "resinous/incense",
+    keywords: ["incense", "frankincense", "myrrh", "resin", "elemi", "olibanum", "styrax"],
+    tier: "base",
+    seasons: ["fall", "winter"],
+    occasions: { office: 0, casual: 1, date_night: 2, formal: 3 },
+  },
 };
 
-// Family pairs that are generally considered to layer well together,
-// beyond simply sharing literal notes.
-const COMPLEMENTARY_FAMILY_PAIRS = new Set([
-  "fresh|floral",
-  "woody|spicy_oriental",
-  "spicy_oriental|gourmand_sweet",
-  "fruity|gourmand_sweet",
-  "fresh|fruity",
-  "woody|gourmand_sweet",
-  "floral|spicy_oriental",
-]);
+const ALL_FAMILIES = Object.keys(FAMILY_DEFS) as Family[];
+
+// Family pairs that are generally considered to layer/compose well together,
+// beyond simply sharing literal notes (classic perfumery accords).
+const COMPLEMENTARY_FAMILY_PAIRS = new Set<string>(
+  [
+    ["citrus", "aquatic"],
+    ["citrus", "green"],
+    ["citrus", "floral"],
+    ["citrus", "woody"],
+    ["fresh", "aquatic"],
+    ["fresh", "citrus"],
+    ["aromatic", "woody"],
+    ["aromatic", "citrus"],
+    ["green", "floral"],
+    ["green", "aromatic"],
+    ["floral", "musk"],
+    ["floral", "woody"],
+    ["floral", "fruity"],
+    ["fruity", "gourmand"],
+    ["gourmand", "vanilla"],
+    ["gourmand", "spicy"],
+    ["woody", "amber"],
+    ["woody", "leather"],
+    ["woody", "tobacco"],
+    ["woody", "oud"],
+    ["woody", "musk"],
+    ["amber", "spicy"],
+    ["amber", "resinous"],
+    ["amber", "vanilla"],
+    ["amber", "oud"],
+    ["leather", "tobacco"],
+    ["leather", "spicy"],
+    ["tobacco", "vanilla"],
+    ["tobacco", "resinous"],
+    ["vanilla", "spicy"],
+    ["musk", "amber"],
+    ["oud", "floral"],
+    ["oud", "amber"],
+    ["oud", "spicy"],
+    ["resinous", "spicy"],
+    ["resinous", "oud"],
+  ].map(([a, b]) => familyKey(a!, b!)),
+);
+
+const HEAVY_FAMILIES = new Set<Family>(["gourmand", "vanilla", "amber", "oud", "musk", "resinous"]);
 
 function familyKey(a: string, b: string): string {
   return [a, b].sort().join("|");
 }
 
-function dominantFamilies(notes: string[]): string[] {
-  const counts: Record<string, number> = {};
+/** Weighted count of how strongly each family is represented in a note list. */
+function familyWeights(notes: string[]): Partial<Record<Family, number>> {
+  const weights: Partial<Record<Family, number>> = {};
   for (const note of notes) {
-    for (const [family, keywords] of Object.entries(NOTE_FAMILIES)) {
-      if (keywords.some((kw) => note.includes(kw))) {
-        counts[family] = (counts[family] ?? 0) + 1;
+    for (const family of ALL_FAMILIES) {
+      if (FAMILY_DEFS[family].keywords.some((kw) => note.includes(kw))) {
+        weights[family] = (weights[family] ?? 0) + 1;
       }
     }
   }
-  const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  return weights;
+}
+
+/** The family (or families, if tied) with the strongest signal. */
+function dominantFamilies(weights: Partial<Record<Family, number>>): Family[] {
+  const entries = Object.entries(weights) as [Family, number][];
   if (entries.length === 0) return [];
-  const top = entries[0]![1];
+  const top = Math.max(...entries.map(([, count]) => count));
   return entries.filter(([, count]) => count === top).map(([family]) => family);
+}
+
+function tiersPresent(weights: Partial<Record<Family, number>>): Set<Tier> {
+  const tiers = new Set<Tier>();
+  for (const family of Object.keys(weights) as Family[]) {
+    tiers.add(FAMILY_DEFS[family].tier);
+  }
+  return tiers;
 }
 
 const INTENSITY_RANK: Record<string, number> = { light: 1, moderate: 2, strong: 3 };
 
-const FAMILY_LABELS: Record<string, string> = {
-  fresh: "fresh",
-  floral: "floral",
-  woody: "woody",
-  spicy_oriental: "spicy/oriental",
-  gourmand_sweet: "sweet/gourmand",
-  fruity: "fruity",
-};
+function labelFamilies(families: Family[]): string {
+  return families.map((f) => FAMILY_DEFS[f].label).join("/");
+}
 
-function labelFamilies(families: string[]): string {
-  return families.map((f) => FAMILY_LABELS[f] ?? f).join("/");
+/** Seasons a single product suits, derived from its family composition. */
+function productSeasons(weights: Partial<Record<Family, number>>): string[] {
+  const scores: Record<string, number> = { spring: 0, summer: 0, fall: 0, winter: 0 };
+  for (const [family, weight] of Object.entries(weights) as [Family, number][]) {
+    for (const season of FAMILY_DEFS[family].seasons) {
+      scores[season] = (scores[season] ?? 0) + weight;
+    }
+  }
+  const max = Math.max(...Object.values(scores));
+  if (max === 0) return ["Year-round"];
+  const threshold = max * 0.6;
+  const labels: Record<string, string> = { spring: "Spring", summer: "Summer", fall: "Fall", winter: "Winter" };
+  return Object.entries(scores)
+    .filter(([, score]) => score >= threshold && score > 0)
+    .map(([season]) => labels[season]!);
+}
+
+/** Occasions a single product suits, derived from family composition + intensity. */
+function productOccasions(weights: Partial<Record<Family, number>>, intensity: string | null): string[] {
+  const scores: OccasionAffinity = { office: 0, casual: 0, date_night: 0, formal: 0 };
+  for (const [family, weight] of Object.entries(weights) as [Family, number][]) {
+    const affinity = FAMILY_DEFS[family].occasions;
+    scores.office += affinity.office * weight;
+    scores.casual += affinity.casual * weight;
+    scores.date_night += affinity.date_night * weight;
+    scores.formal += affinity.formal * weight;
+  }
+  if (intensity === "light") {
+    scores.office *= 1.3;
+    scores.casual *= 1.15;
+  } else if (intensity === "strong") {
+    scores.date_night *= 1.3;
+    scores.formal *= 1.2;
+    scores.office *= 0.8;
+  }
+  const max = Math.max(...Object.values(scores));
+  if (max === 0) return ["Casual"];
+  const threshold = max * 0.65;
+  const labels: Record<keyof OccasionAffinity, string> = {
+    office: "Office",
+    casual: "Casual",
+    date_night: "Date Night",
+    formal: "Formal",
+  };
+  return (Object.entries(scores) as [keyof OccasionAffinity, number][])
+    .filter(([, score]) => score >= threshold && score > 0)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([occasion]) => labels[occasion]);
+}
+
+function matchCategoryFor(score: number): MatchCategory {
+  if (score >= 90) return "Excellent Match";
+  if (score >= 80) return "Very Good";
+  if (score >= 70) return "Good";
+  if (score >= 60) return "Experimental";
+  return "Avoid";
+}
+
+interface ProductProfile {
+  product: Product;
+  notes: string[];
+  weights: Partial<Record<Family, number>>;
+  dominant: Family[];
+  tiers: Set<Tier>;
+  seasons: string[];
+  occasions: string[];
+}
+
+function profileProduct(product: Product): ProductProfile {
+  const notes = normalizeNotes(product.notes);
+  const weights = familyWeights(notes);
+  return {
+    product,
+    notes,
+    weights,
+    dominant: dominantFamilies(weights),
+    tiers: tiersPresent(weights),
+    seasons: productSeasons(weights),
+    occasions: productOccasions(weights, product.intensity),
+  };
+}
+
+function intersectOrUnion(lists: string[][]): string[] {
+  if (lists.length === 0) return [];
+  if (lists.length === 1) return lists[0]!;
+  const intersection = lists.reduce((acc, list) => acc.filter((x) => list.includes(x)));
+  if (intersection.length > 0) return intersection;
+  return Array.from(new Set(lists.flat()));
 }
 
 /**
- * Analyzes how well a primary fragrance layers with an optional body spray
- * and an optional beard oil/balm, using only data already present on the
- * products (notes, category, intensity). This is a deterministic, rule-based
- * "AI-style" analysis — no external model calls or extra data are needed.
+ * Core rule-based scoring engine shared by the single-combo analyzer and the
+ * bulk recommendation ranker. Scores a primary fragrance plus 0-2 secondary
+ * layers (body spray/wash, beard oil/balm) on a 0-100 scale using: shared
+ * literal notes, complementary fragrance families (17-family taxonomy),
+ * seasonal compatibility, occasion compatibility, a penalty for redundant
+ * "heavy" dominant notes, and a bonus for a balanced top/heart/base
+ * structure. Every score comes with an explainable list of reasons.
  */
-export function analyzeLayering(
-  primary: Product,
-  secondary: Product[],
-): LayeringAnalysisResult {
-  const all = [primary, ...secondary];
-  const primaryNotes = normalizeNotes(primary.notes);
+export function computeLayeringScore(products: Product[]): LayeringAnalysisResult {
+  if (products.length === 0) {
+    throw new Error("computeLayeringScore requires at least one product");
+  }
+
+  const profiles = products.map(profileProduct);
+  const primary = profiles[0]!;
+  const secondaries = profiles.slice(1);
+
+  const reasons: string[] = [];
+  const conflicts: string[] = [];
+  let score = 50;
 
   const sharedNotesSet = new Set<string>();
   const complementaryNotesSet = new Set<string>();
-  const conflicts: string[] = [];
-  const familyPairsSeen = new Set<string>();
-  let familyBonus = 0;
-  let sharedBonus = 0;
 
-  const primaryFamilies = dominantFamilies(primaryNotes);
+  if (secondaries.length === 0) {
+    // Solo scoring: reward versatility and internal structure rather than
+    // pairwise interaction, since there's nothing to layer against yet.
+    if (primary.tiers.size >= 3) {
+      score += 15;
+      reasons.push("Balanced top, heart, and base notes give this fragrance a complete, long-lasting structure on its own.");
+    } else if (primary.tiers.size === 2) {
+      score += 8;
+      reasons.push("Spans multiple note tiers, giving it some development over time.");
+    }
+    const familyCount = Object.keys(primary.weights).length;
+    if (familyCount >= 3) {
+      score += 8;
+      reasons.push(`A complex, multi-faceted composition spanning ${labelFamilies(primary.dominant)} and more.`);
+    }
+    if (!primary.seasons.includes("Year-round") && primary.seasons.length >= 3) {
+      score += 8;
+      reasons.push("Versatile enough to wear across most of the year.");
+    } else if (primary.seasons.includes("Year-round")) {
+      score += 4;
+      reasons.push("A neutral profile that doesn't lock it into one season.");
+    }
+    if (primary.occasions.length >= 2) {
+      score += 6;
+      reasons.push(`Fits a range of occasions, including ${primary.occasions.join(" and ").toLowerCase()}.`);
+    }
+    if (primary.product.intensity === "moderate") {
+      score += 8;
+      reasons.push("Moderate projection makes it easy to wear daily without overwhelming a room.");
+    } else if (primary.product.intensity === "strong") {
+      score += 4;
+      reasons.push("Bold projection makes a memorable statement.");
+    } else if (primary.product.intensity === "light") {
+      score += 2;
+    }
+  } else {
+    for (const secondary of secondaries) {
+      const shared = sharedNotesBetween(primary.product, secondary.product);
+      shared.forEach((n) => sharedNotesSet.add(n));
+      secondary.notes.filter((n) => !shared.includes(n)).forEach((n) => complementaryNotesSet.add(n));
 
-  for (const other of secondary) {
-    const otherNotes = normalizeNotes(other.notes);
-    const shared = sharedNotesBetween(primary, other);
-    shared.forEach((n) => sharedNotesSet.add(n));
-    otherNotes
-      .filter((n) => !shared.includes(n))
-      .forEach((n) => complementaryNotesSet.add(n));
+      if (shared.length > 0) {
+        score += Math.min(shared.length * 7, 21);
+        reasons.push(
+          `Both fragrances share ${shared.slice(0, 3).join(", ")} note${shared.length > 1 ? "s" : ""}.`,
+        );
+      }
 
-    sharedBonus += Math.min(shared.length * 8, 24);
-
-    const otherFamilies = dominantFamilies(otherNotes);
-    let pairIsComplementary = shared.length > 0;
-    for (const pf of primaryFamilies) {
-      for (const of_ of otherFamilies) {
-        const key = familyKey(pf, of_);
-        if (pf === of_ || COMPLEMENTARY_FAMILY_PAIRS.has(key)) {
-          pairIsComplementary = true;
-          if (!familyPairsSeen.has(key)) {
-            familyPairsSeen.add(key);
-            familyBonus += 12;
+      // Family complementarity, weighted by how strongly each family shows up.
+      let pairFamilyBonus = 0;
+      const seenPairs = new Set<string>();
+      for (const [pf, pw] of Object.entries(primary.weights) as [Family, number][]) {
+        for (const [sf, sw] of Object.entries(secondary.weights) as [Family, number][]) {
+          const key = familyKey(pf, sf);
+          if (seenPairs.has(key)) continue;
+          if (pf === sf) {
+            seenPairs.add(key);
+            pairFamilyBonus += Math.min(pw + sw, 4);
+          } else if (COMPLEMENTARY_FAMILY_PAIRS.has(key)) {
+            seenPairs.add(key);
+            pairFamilyBonus += Math.min(pw + sw, 6);
+            reasons.push(
+              `The ${FAMILY_DEFS[pf].label} character complements the ${FAMILY_DEFS[sf].label} accord.`,
+            );
           }
         }
       }
-    }
+      pairFamilyBonus = Math.min(pairFamilyBonus, 24);
+      score += pairFamilyBonus;
 
-    if (!pairIsComplementary && shared.length === 0) {
-      conflicts.push(
-        `${primary.name} and ${other.name} don't share notes or scent families — layering them may read as muddled rather than intentional.`,
+      if (shared.length === 0 && pairFamilyBonus === 0) {
+        const msg = `${primary.product.name} and ${secondary.product.name} don't share notes or complementary families — this pairing may read as muddled rather than intentional.`;
+        conflicts.push(msg);
+        reasons.push(msg);
+        score -= 12;
+      }
+
+      // Redundant "heavy" dominant notes: two strong, sweet/heavy scents can
+      // compete instead of blending.
+      const heavyOverlap = primary.dominant.filter((f) => secondary.dominant.includes(f) && HEAVY_FAMILIES.has(f));
+      const avgIntensity =
+        ((INTENSITY_RANK[primary.product.intensity ?? ""] ?? 2) +
+          (INTENSITY_RANK[secondary.product.intensity ?? ""] ?? 2)) /
+        2;
+      if (heavyOverlap.length > 0 && (avgIntensity >= 2.3 || shared.length >= 3)) {
+        score -= 10;
+        const msg = "Too many competing sweet/heavy notes could overwhelm rather than blend.";
+        conflicts.push(msg);
+        reasons.push(msg);
+      }
+
+      if (primary.product.intensity === "strong" && secondary.product.intensity === "strong") {
+        score -= 8;
+        const msg = "Projection may become overwhelming with two strong-intensity products layered together.";
+        conflicts.push(msg);
+        reasons.push(msg);
+      }
+
+      // Seasonal compatibility between this pair.
+      const seasonOverlap = primary.seasons.filter(
+        (s) => s !== "Year-round" && secondary.seasons.includes(s),
       );
+      if (seasonOverlap.length > 0) {
+        score += 8;
+        reasons.push(`Both perform well in ${seasonOverlap.join("/").toLowerCase()} weather.`);
+      } else if (!primary.seasons.includes("Year-round") && !secondary.seasons.includes("Year-round")) {
+        score -= 6;
+        const msg = "Seasonal mismatch — one leans toward warm weather, the other toward cold.";
+        conflicts.push(msg);
+        reasons.push(msg);
+      }
+
+      // Occasion compatibility between this pair.
+      const occasionOverlap = primary.occasions.filter((o) => secondary.occasions.includes(o));
+      if (occasionOverlap.length > 0) {
+        score += 6;
+        reasons.push(`Both suit ${occasionOverlap.join(" and ").toLowerCase()} settings.`);
+      }
+    }
+
+    // Balanced top/heart/base structure across the whole stack.
+    const combinedTiers = new Set<Tier>();
+    profiles.forEach((p) => p.tiers.forEach((t) => combinedTiers.add(t)));
+    if (combinedTiers.size === 3) {
+      score += 10;
+      reasons.push("Together they balance top, heart, and base notes for a fuller, longer-lasting structure.");
+    } else if (combinedTiers.size === 1) {
+      score -= 6;
+      reasons.push("This combination leans on a single note tier and may feel one-dimensional or fade quickly.");
     }
   }
 
-  const intensities = all
-    .map((p) => (p.intensity ? INTENSITY_RANK[p.intensity] : undefined))
-    .filter((v): v is number => v !== undefined);
-  const strongCount = all.filter((p) => p.intensity === "strong").length;
-  if (strongCount >= 2) {
-    conflicts.push(
-      "More than one strong-intensity scent is in this stack — they may compete for attention instead of blending.",
-    );
-  }
+  const rawScore = score;
+  score = Math.max(5, Math.min(100, Math.round(score)));
+  const matchCategory = matchCategoryFor(score);
 
   if (conflicts.length === 0) {
     conflicts.push("No significant conflicts detected — this combination should wear cleanly.");
   }
-
-  let score = 50 + sharedBonus + familyBonus;
-  if (secondary.length === 0) score -= 5; // single fragrance, nothing to layer against
-  score -= (conflicts.length - (conflicts[0]?.startsWith("No significant") ? 1 : 0)) * 12;
-  score = Math.max(5, Math.min(100, Math.round(score)));
+  if (reasons.length === 0) {
+    reasons.push("A neutral pairing with no strong reinforcing or conflicting signals.");
+  }
 
   const sharedNotes = Array.from(sharedNotesSet).slice(0, 8);
   const complementaryNotes = Array.from(complementaryNotesSet)
     .filter((n) => !sharedNotesSet.has(n))
     .slice(0, 8);
 
-  const avgIntensity = intensities.length
-    ? intensities.reduce((a, b) => a + b, 0) / intensities.length
-    : 2;
+  const bestSeasons = intersectOrUnion(profiles.map((p) => p.seasons));
+  const bestOccasions = intersectOrUnion(profiles.map((p) => p.occasions));
 
-  const allFamilies = new Set(primaryFamilies);
-  secondary.forEach((p) => dominantFamilies(normalizeNotes(p.notes)).forEach((f) => allFamilies.add(f)));
-
-  const seasonSet = new Set<string>();
-  if (allFamilies.has("fresh") || allFamilies.has("fruity")) {
-    seasonSet.add("Spring");
-    seasonSet.add("Summer");
-  }
-  if (allFamilies.has("floral")) seasonSet.add("Spring");
-  if (allFamilies.has("woody") || allFamilies.has("spicy_oriental") || allFamilies.has("gourmand_sweet")) {
-    seasonSet.add("Fall");
-    seasonSet.add("Winter");
-  }
-  if (seasonSet.size === 0) seasonSet.add("Any season");
-  const bestSeasons = Array.from(seasonSet);
-
-  const warmSeason = seasonSet.has("Summer") || seasonSet.has("Spring");
-  const coolSeason = seasonSet.has("Fall") || seasonSet.has("Winter");
+  const warmSeason = bestSeasons.includes("Summer") || bestSeasons.includes("Spring");
+  const coolSeason = bestSeasons.includes("Fall") || bestSeasons.includes("Winter");
   let temperatureRange: string;
-  if (warmSeason && coolSeason) {
+  if ((warmSeason && coolSeason) || bestSeasons.includes("Year-round")) {
     temperatureRange = "40–85°F (4–29°C)";
   } else if (warmSeason) {
     temperatureRange = "60–90°F (16–32°C)";
@@ -239,19 +620,9 @@ export function analyzeLayering(
     temperatureRange = "50–75°F (10–24°C)";
   }
 
-  const bestOccasions: string[] = [];
-  if (avgIntensity <= 1.5) {
-    bestOccasions.push("Daily wear", "Office/work");
-  } else if (avgIntensity <= 2.3) {
-    bestOccasions.push("Casual outings", "Daily wear");
-  } else {
-    bestOccasions.push("Evening", "Date night");
-  }
-  if (score >= 75) bestOccasions.push("Special occasions");
-
-  const hasBaseLayer = secondary.some((p) =>
-    ["body_wash", "lotion", "cream", "beard_oil", "beard_butter", "beard_balm"].includes(p.category),
-  );
+  const avgIntensity =
+    profiles.reduce((sum, p) => sum + (INTENSITY_RANK[p.product.intensity ?? ""] ?? 2), 0) / profiles.length;
+  const hasBaseLayer = secondaries.some((p) => SECONDARY_CATEGORIES.has(p.product.category));
 
   let longevity: string;
   if (avgIntensity >= 2.6) longevity = hasBaseLayer ? "10-14+ hours" : "8-12 hours";
@@ -263,22 +634,14 @@ export function analyzeLayering(
   else if (avgIntensity >= 1.8) projection = "Moderate — fills personal space without overwhelming a room.";
   else projection = "Close, intimate — noticeable within arm's length.";
 
-  const layerNames = secondary.map((p) => p.name);
-  let reason: string;
-  if (secondary.length === 0) {
-    reason = `${primary.name} stands well on its own${primaryFamilies.length ? ` with its ${labelFamilies(primaryFamilies)} character` : ""}. Add a body spray or beard oil/balm to see how it layers.`;
-  } else if (sharedNotes.length > 0) {
-    const familyNote = familyBonus > 0 ? " The complementary note families deepen the effect without clashing." : "";
-    reason = `${primary.name} layers with ${layerNames.join(" and ")} through shared ${sharedNotes.slice(0, 3).join(", ")} notes, reinforcing the same scent story instead of fighting it.${familyNote} Together they build a fuller, more intentional scent profile than either would alone.`;
-  } else if (familyBonus > 0) {
-    reason = `${primary.name} and ${layerNames.join(" and ")} don't share exact notes, but their scent families complement each other well, so the combination reads as layered rather than clashing. Expect a rounder, more textured wear than the fragrance alone.`;
-  } else {
-    reason = `${primary.name} and ${layerNames.join(" and ")} come from different scent families with little overlap, so this pairing is more experimental — it may work in small doses but doesn't reinforce itself the way a closer match would.`;
-  }
+  const reason = reasons.slice(0, 4).join(" ");
 
   return {
     compatibilityScore: score,
+    rawScore,
+    matchCategory,
     reason,
+    reasons,
     sharedNotes,
     complementaryNotes,
     conflicts,
@@ -288,6 +651,87 @@ export function analyzeLayering(
     longevity,
     projection,
   };
+}
+
+/** Back-compat wrapper for the existing single-combo analyze endpoint. */
+export function analyzeLayering(primary: Product, secondary: Product[]): LayeringAnalysisResult {
+  return computeLayeringScore([primary, ...secondary]);
+}
+
+const OCCASION_TYPE_LABEL: Record<string, string> = {
+  office: "Office",
+  casual: "Casual",
+  date_night: "Date Night",
+  formal: "Formal",
+};
+
+const SEASON_TYPE_LABEL: Record<string, string> = {
+  summer: "Summer",
+  winter: "Winter",
+  spring: "Spring",
+  fall: "Fall",
+};
+
+/**
+ * Scores every viable combination in the collection for the requested
+ * recommendation type and returns the five highest-scoring results —
+ * replacing random selection with a deterministic, explainable ranking.
+ */
+export function rankRecommendations(
+  products: Product[],
+  type: RecommendationType,
+  limit = 5,
+): RankedRecommendation[] {
+  const fragrances = products.filter((p) => FRAGRANCE_CATEGORIES.has(p.category));
+  const secondaries = products.filter((p) => SECONDARY_CATEGORIES.has(p.category));
+
+  if (type === "signature_scent") {
+    const results = fragrances.map((f) => ({
+      productIds: [f.id],
+      ...computeLayeringScore([f]),
+    }));
+    return results.sort((a, b) => b.rawScore - a.rawScore).slice(0, limit);
+  }
+
+  const candidates: Array<{ result: RankedRecommendation; sortKey: number }> = [];
+  const seen = new Set<string>();
+
+  for (const fragrance of fragrances) {
+    const options: (Product | null)[] = [null, ...secondaries];
+    for (const secondary of options) {
+      const combo = secondary ? [fragrance, secondary] : [fragrance];
+      const ids = combo.map((p) => p.id).sort((a, b) => a - b);
+      const key = ids.join(",");
+      if (seen.has(key)) continue;
+
+      const result = computeLayeringScore(combo);
+      const ranked: RankedRecommendation = { productIds: ids, ...result };
+
+      if (type === "high_compliment") {
+        // Bias toward bolder, more distinctive combinations that tend to
+        // draw attention, while still requiring a solid base score.
+        if (result.compatibilityScore < 60) continue;
+        const strongCount = combo.filter((p) => p.intensity === "strong").length;
+        seen.add(key);
+        candidates.push({ result: ranked, sortKey: result.rawScore + strongCount * 4 });
+      } else if (type in OCCASION_TYPE_LABEL) {
+        const label = OCCASION_TYPE_LABEL[type]!;
+        if (!result.bestOccasions.includes(label)) continue;
+        seen.add(key);
+        candidates.push({ result: ranked, sortKey: result.rawScore });
+      } else if (type in SEASON_TYPE_LABEL) {
+        const label = SEASON_TYPE_LABEL[type]!;
+        if (!result.bestSeasons.includes(label) && !result.bestSeasons.includes("Year-round")) continue;
+        seen.add(key);
+        candidates.push({ result: ranked, sortKey: result.rawScore });
+      }
+    }
+  }
+
+  return candidates
+    .sort((a, b) => b.sortKey - a.sortKey)
+    .slice(0, limit)
+    .map((c) => c.result);
 }
 
 /**

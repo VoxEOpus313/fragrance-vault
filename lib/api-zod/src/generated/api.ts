@@ -255,7 +255,9 @@ export const analyzeLayeringResponseCompatibilityScoreMax = 100;
 export const AnalyzeLayeringResponse = zod.object({
   "productIds": zod.array(zod.number()),
   "compatibilityScore": zod.number().min(analyzeLayeringResponseCompatibilityScoreMin).max(analyzeLayeringResponseCompatibilityScoreMax),
+  "matchCategory": zod.enum(['Excellent Match', 'Very Good', 'Good', 'Experimental', 'Avoid']),
   "reason": zod.string(),
+  "reasons": zod.array(zod.string()).describe('Short, explainable bullet points describing why this combination received its score.'),
   "sharedNotes": zod.array(zod.string()),
   "complementaryNotes": zod.array(zod.string()),
   "conflicts": zod.array(zod.string()),
@@ -264,6 +266,39 @@ export const AnalyzeLayeringResponse = zod.object({
   "temperatureRange": zod.string(),
   "longevity": zod.string(),
   "projection": zod.string()
+})
+
+
+/**
+ * Scores every viable combination in the collection (rather than picking randomly) and returns the five highest-scoring results for the requested recommendation type (an occasion, a season, "high compliment factor", or "signature scent").
+ * @summary Get the top-scoring layering recommendations for a use case
+ */
+export const GetLayeringRecommendationsBody = zod.object({
+  "type": zod.enum(['office', 'casual', 'date_night', 'formal', 'summer', 'winter', 'spring', 'fall', 'high_compliment', 'signature_scent'])
+})
+
+export const getLayeringRecommendationsResponseResultsItemCompatibilityScoreMin = 0;
+export const getLayeringRecommendationsResponseResultsItemCompatibilityScoreMax = 100;
+
+
+
+export const GetLayeringRecommendationsResponse = zod.object({
+  "type": zod.enum(['office', 'casual', 'date_night', 'formal', 'summer', 'winter', 'spring', 'fall', 'high_compliment', 'signature_scent']),
+  "results": zod.array(zod.object({
+  "productIds": zod.array(zod.number()),
+  "compatibilityScore": zod.number().min(getLayeringRecommendationsResponseResultsItemCompatibilityScoreMin).max(getLayeringRecommendationsResponseResultsItemCompatibilityScoreMax),
+  "matchCategory": zod.enum(['Excellent Match', 'Very Good', 'Good', 'Experimental', 'Avoid']),
+  "reason": zod.string(),
+  "reasons": zod.array(zod.string()).describe('Short, explainable bullet points describing why this combination received its score.'),
+  "sharedNotes": zod.array(zod.string()),
+  "complementaryNotes": zod.array(zod.string()),
+  "conflicts": zod.array(zod.string()),
+  "bestSeasons": zod.array(zod.string()),
+  "bestOccasions": zod.array(zod.string()),
+  "temperatureRange": zod.string(),
+  "longevity": zod.string(),
+  "projection": zod.string()
+}))
 })
 
 

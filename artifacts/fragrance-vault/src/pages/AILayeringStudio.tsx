@@ -3,8 +3,10 @@ import {
   useListProducts,
   useAnalyzeLayering,
   useCreateCombo,
+  useGetLayeringRecommendations,
   type LayeringAnalysis,
   type Product,
+  type RecommendationType,
 } from "@workspace/api-client-react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -26,11 +28,53 @@ import {
   MapPin,
   Check,
   AlertTriangle,
+  Briefcase,
+  Coffee,
+  Heart,
+  Shirt,
+  Sun,
+  Snowflake,
+  Flower2,
+  Leaf,
+  ThumbsUp,
+  Fingerprint,
 } from "lucide-react"
 
 const FRAGRANCE_CATEGORIES = new Set(["perfume", "cologne"])
 const BODY_SPRAY_CATEGORIES = new Set(["body_wash", "lotion", "cream"])
 const BEARD_CATEGORIES = new Set(["beard_oil", "beard_butter", "beard_balm"])
+
+const RECOMMENDATION_TYPES: Array<{
+  value: RecommendationType
+  label: string
+  icon: React.ComponentType<{ size?: number; className?: string }>
+}> = [
+  { value: "office", label: "Office", icon: Briefcase },
+  { value: "casual", label: "Casual", icon: Coffee },
+  { value: "date_night", label: "Date Night", icon: Heart },
+  { value: "formal", label: "Formal", icon: Shirt },
+  { value: "summer", label: "Summer", icon: Sun },
+  { value: "winter", label: "Winter", icon: Snowflake },
+  { value: "spring", label: "Spring", icon: Flower2 },
+  { value: "fall", label: "Fall", icon: Leaf },
+  { value: "high_compliment", label: "High Compliment Factor", icon: ThumbsUp },
+  { value: "signature_scent", label: "Signature Scent", icon: Fingerprint },
+]
+
+function matchCategoryColor(category: string): string {
+  switch (category) {
+    case "Excellent Match":
+      return "bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/30"
+    case "Very Good":
+      return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
+    case "Good":
+      return "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30"
+    case "Experimental":
+      return "bg-orange-500/15 text-orange-700 dark:text-orange-400 border-orange-500/30"
+    default:
+      return "bg-destructive/15 text-destructive border-destructive/30"
+  }
+}
 
 function scoreColor(score: number): string {
   if (score >= 75) return "text-green-600 dark:text-green-400"
@@ -102,9 +146,12 @@ export default function AILayeringStudio() {
   const [beardId, setBeardId] = useState<number | null>(null)
   const [comboName, setComboName] = useState("")
   const [analysis, setAnalysis] = useState<LayeringAnalysis | null>(null)
+  const [activeRecommendationType, setActiveRecommendationType] = useState<RecommendationType | null>(null)
+  const [recommendations, setRecommendations] = useState<LayeringAnalysis[]>([])
 
   const analyzeMutation = useAnalyzeLayering()
   const createCombo = useCreateCombo()
+  const recommendationsMutation = useGetLayeringRecommendations()
 
   const fragranceOptions = useMemo(
     () => (products ?? []).filter((p) => FRAGRANCE_CATEGORIES.has(p.category)),
@@ -150,6 +197,36 @@ export default function AILayeringStudio() {
         },
       },
     )
+  }
+
+  const handleRecommendationType = (type: RecommendationType) => {
+    setActiveRecommendationType(type)
+    recommendationsMutation.mutate(
+      { data: { type } },
+      {
+        onSuccess: (data) => setRecommendations(data.results),
+        onError: () => {
+          toast({
+            title: "Couldn't load recommendations",
+            description: "Please try again.",
+            variant: "destructive",
+          })
+        },
+      },
+    )
+  }
+
+  const handleUseRecommendation = (rec: LayeringAnalysis) => {
+    const [primary, ...rest] = rec.productIds
+    const restProducts = rest.map((id) => getProduct(id)).filter(Boolean) as Product[]
+    const spray = restProducts.find((p) => BODY_SPRAY_CATEGORIES.has(p.category))
+    const beard = restProducts.find((p) => BEARD_CATEGORIES.has(p.category))
+
+    setPrimaryId(primary ?? null)
+    setBodySprayId(spray?.id ?? null)
+    setBeardId(beard?.id ?? null)
+    setAnalysis(rec)
+    window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
   const handlePrimaryChange = (id: number | null) => {
@@ -326,13 +403,20 @@ export default function AILayeringStudio() {
                         .filter(Boolean)
                         .join(" + ")}
                     </CardDescription>
+                    <Badge variant="outline" className={cn("mt-2", matchCategoryColor(analysis.matchCategory))}>
+                      {analysis.matchCategory}
+                    </Badge>
                   </div>
                   <ScoreDial score={analysis.compatibilityScore} />
                 </div>
               </CardHeader>
               <CardContent className="pt-4 space-y-1">
                 <AnalysisRow icon={Sparkles} label="Why these work together">
-                  <p className="leading-relaxed italic font-serif text-foreground/90">{analysis.reason}</p>
+                  <ul className="space-y-1.5 list-disc pl-4">
+                    {analysis.reasons.map((r, i) => (
+                      <li key={i} className="leading-relaxed text-foreground/90">{r}</li>
+                    ))}
+                  </ul>
                 </AnalysisRow>
 
                 <AnalysisRow icon={Check} label="Shared notes">
@@ -417,6 +501,88 @@ export default function AILayeringStudio() {
           )}
         </div>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-serif flex items-center gap-2">
+            <Gauge className="text-primary" size={20} />
+            Recommendation Engine
+          </CardTitle>
+          <CardDescription>
+            Every combination in your collection is scored against these use cases — press a button to see the top 5 highest-scoring matches, computed instantly.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div className="flex flex-wrap gap-2">
+            {RECOMMENDATION_TYPES.map(({ value, label, icon: Icon }) => (
+              <Button
+                key={value}
+                variant={activeRecommendationType === value ? "default" : "outline"}
+                size="sm"
+                onClick={() => handleRecommendationType(value)}
+                disabled={recommendationsMutation.isPending && activeRecommendationType === value}
+              >
+                <Icon size={14} className="mr-2" />
+                {label}
+              </Button>
+            ))}
+          </div>
+
+          {recommendationsMutation.isPending ? (
+            <div className="text-center text-muted-foreground py-10 animate-pulse">
+              Scoring your collection...
+            </div>
+          ) : activeRecommendationType && recommendations.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              {recommendations.map((rec, idx) => {
+                const names = rec.productIds
+                  .map((id) => getProduct(id)?.name)
+                  .filter(Boolean) as string[]
+                return (
+                  <Card
+                    key={idx}
+                    className="hover:border-primary/50 transition-colors cursor-pointer"
+                    onClick={() => handleUseRecommendation(rec)}
+                  >
+                    <CardContent className="p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="font-serif text-lg leading-tight">{names.join(" + ")}</p>
+                          <Badge
+                            variant="outline"
+                            className={cn("mt-1.5 text-[10px]", matchCategoryColor(rec.matchCategory))}
+                          >
+                            {rec.matchCategory}
+                          </Badge>
+                        </div>
+                        <span className={cn("text-xl font-serif shrink-0", scoreColor(rec.compatibilityScore))}>
+                          {rec.compatibilityScore}
+                        </span>
+                      </div>
+                      <ul className="space-y-1 text-xs text-muted-foreground list-disc pl-4">
+                        {rec.reasons.slice(0, 2).map((r, i) => (
+                          <li key={i}>{r}</li>
+                        ))}
+                      </ul>
+                      <Button variant="ghost" size="sm" className="w-full justify-center text-xs h-7">
+                        Load into studio
+                      </Button>
+                    </CardContent>
+                  </Card>
+                )
+              })}
+            </div>
+          ) : activeRecommendationType ? (
+            <div className="text-center text-muted-foreground py-10">
+              No strong matches found in your collection for this category yet.
+            </div>
+          ) : (
+            <div className="text-center text-muted-foreground py-10 border border-dashed rounded-lg">
+              Pick a use case above to see your top 5 scored combinations.
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   )
 }
