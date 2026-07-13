@@ -5,6 +5,7 @@ import Collection from "./pages/Collection"
 import ProductDetail from "./pages/ProductDetail"
 import AddProduct from "./pages/AddProduct"
 import Layering from "./pages/Layering"
+import AILayeringStudio from "./pages/AILayeringStudio"
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Toaster } from '@/components/ui/toaster'
@@ -23,6 +24,7 @@ function Router() {
         <Route path="/collection/:id" component={ProductDetail} />
         <Route path="/add" component={AddProduct} />
         <Route path="/layering" component={Layering} />
+        <Route path="/ai-layering-studio" component={AILayeringStudio} />
         <Route component={NotFound} />
       </Switch>
     </AppLayout>

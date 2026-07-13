@@ -179,6 +179,38 @@ paths:
               schema:
                 $ref: "#/components/schemas/Combo"
 
+  /combos/analyze:
+    post:
+      operationId: analyzeLayering
+      tags: [combos]
+      summary: Analyze a potential layering combination
+      description: Computes a compatibility analysis (score, shared/complementary notes, conflicts, best season/occasion, temperature range, longevity, and projection) for a primary fragrance plus optional body spray and beard oil/balm, using products already in the inventory. Does not persist anything.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LayeringAnalysisInput"
+      responses:
+        "200":
+          description: Layering analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LayeringAnalysis"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: One or more products not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /combos/{id}:
     get:
       operationId: getCombo
@@ -553,6 +585,70 @@ components:
         - products
         - sharedNotes
         - reason
+
+    LayeringAnalysisInput:
+      type: object
+      properties:
+        primaryProductId:
+          type: integer
+        bodySprayProductId:
+          type: ["integer", "null"]
+        beardProductId:
+          type: ["integer", "null"]
+      required:
+        - primaryProductId
+
+    LayeringAnalysis:
+      type: object
+      properties:
+        productIds:
+          type: array
+          items:
+            type: integer
+        compatibilityScore:
+          type: integer
+          minimum: 0
+          maximum: 100
+        reason:
+          type: string
+        sharedNotes:
+          type: array
+          items:
+            type: string
+        complementaryNotes:
+          type: array
+          items:
+            type: string
+        conflicts:
+          type: array
+          items:
+            type: string
+        bestSeasons:
+          type: array
+          items:
+            type: string
+        bestOccasions:
+          type: array
+          items:
+            type: string
+        temperatureRange:
+          type: string
+        longevity:
+          type: string
+        projection:
+          type: string
+      required:
+        - productIds
+        - compatibilityScore
+        - reason
+        - sharedNotes
+        - complementaryNotes
+        - conflicts
+        - bestSeasons
+        - bestOccasions
+        - temperatureRange
+        - longevity
+        - projection
 
     DashboardSummary:
       type: object

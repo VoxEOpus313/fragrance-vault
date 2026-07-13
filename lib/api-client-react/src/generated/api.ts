@@ -27,6 +27,8 @@ import type {
   DashboardSummary,
   ErrorResponse,
   HealthStatus,
+  LayeringAnalysis,
+  LayeringAnalysisInput,
   ListProductsParams,
   Product,
   ProductInput,
@@ -659,6 +661,78 @@ export const useCreateCombo = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getCreateComboMutationOptions(options));
+    }
+
+export const getAnalyzeLayeringUrl = () => {
+
+
+
+
+  return `/api/combos/analyze`
+}
+
+/**
+ * Computes a compatibility analysis (score, shared/complementary notes, conflicts, best season/occasion, temperature range, longevity, and projection) for a primary fragrance plus optional body spray and beard oil/balm, using products already in the inventory. Does not persist anything.
+ * @summary Analyze a potential layering combination
+ */
+export const analyzeLayering = async (layeringAnalysisInput: LayeringAnalysisInput, options?: RequestInit): Promise<LayeringAnalysis> => {
+
+  return customFetch<LayeringAnalysis>(getAnalyzeLayeringUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(layeringAnalysisInput)
+  }
+);}
+
+
+
+
+
+export const getAnalyzeLayeringMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof analyzeLayering>>, TError,{data: BodyType<LayeringAnalysisInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof analyzeLayering>>, TError,{data: BodyType<LayeringAnalysisInput>}, TContext> => {
+
+const mutationKey = ['analyzeLayering'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof analyzeLayering>>, {data: BodyType<LayeringAnalysisInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  analyzeLayering(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AnalyzeLayeringMutationResult = NonNullable<Awaited<ReturnType<typeof analyzeLayering>>>
+    export type AnalyzeLayeringMutationBody = BodyType<LayeringAnalysisInput>
+    export type AnalyzeLayeringMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Analyze a potential layering combination
+ */
+export const useAnalyzeLayering = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof analyzeLayering>>, TError,{data: BodyType<LayeringAnalysisInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof analyzeLayering>>,
+        TError,
+        {data: BodyType<LayeringAnalysisInput>},
+        TContext
+      > => {
+      return useMutation(getAnalyzeLayeringMutationOptions(options));
     }
 
 export const getGetComboUrl = (id: number,) => {

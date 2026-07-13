@@ -319,6 +319,32 @@ export interface ComboSuggestion {
   reason: string;
 }
 
+export interface LayeringAnalysisInput {
+  primaryProductId: number;
+  /** @nullable */
+  bodySprayProductId?: number | null;
+  /** @nullable */
+  beardProductId?: number | null;
+}
+
+export interface LayeringAnalysis {
+  productIds: number[];
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  compatibilityScore: number;
+  reason: string;
+  sharedNotes: string[];
+  complementaryNotes: string[];
+  conflicts: string[];
+  bestSeasons: string[];
+  bestOccasions: string[];
+  temperatureRange: string;
+  longevity: string;
+  projection: string;
+}
+
 export interface CategoryCount {
   category: ProductCategory;
   count: number;

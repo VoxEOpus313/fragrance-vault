@@ -1,0 +1,1 @@
+- [Rule-based "AI" features](rule-based-ai-features.md) — this codebase labels deterministic note/family-overlap heuristics as "AI" (no LLM calls); follow that pattern for new "AI"-branded analysis features here.

@@ -22,6 +22,8 @@ export * from './comboUpdateSeason';
 export * from './dashboardSummary';
 export * from './errorResponse';
 export * from './healthStatus';
+export * from './layeringAnalysis';
+export * from './layeringAnalysisInput';
 export * from './listProductsParams';
 export * from './product';
 export * from './productCategory';

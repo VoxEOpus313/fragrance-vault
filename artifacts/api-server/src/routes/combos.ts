@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, inArray } from "drizzle-orm";
 import { db, combosTable, productsTable } from "@workspace/db";
 import {
   CreateComboBody,
@@ -12,8 +12,10 @@ import {
   ListCombosResponse,
   CreateComboResponse,
   GetComboSuggestionsResponse,
+  AnalyzeLayeringBody,
+  AnalyzeLayeringResponse,
 } from "@workspace/api-zod";
-import { generateComboSuggestions } from "../lib/layering";
+import { generateComboSuggestions, analyzeLayering } from "../lib/layering";
 
 const router: IRouter = Router();
 
@@ -45,6 +47,53 @@ router.get("/combos/suggestions", async (_req, res): Promise<void> => {
   const products = await db.select().from(productsTable);
   const suggestions = generateComboSuggestions(products);
   res.json(GetComboSuggestionsResponse.parse(suggestions));
+});
+
+// Static routes must be declared before the "/:id" param route so
+// "/combos/analyze" isn't swallowed by the numeric id matcher.
+router.post("/combos/analyze", async (req, res): Promise<void> => {
+  const parsed = AnalyzeLayeringBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const { primaryProductId, bodySprayProductId, beardProductId } = parsed.data;
+  const ids = [primaryProductId, bodySprayProductId, beardProductId].filter(
+    (id): id is number => typeof id === "number",
+  );
+
+  const found = await db
+    .select()
+    .from(productsTable)
+    .where(inArray(productsTable.id, ids));
+
+  const primary = found.find((p) => p.id === primaryProductId);
+  if (!primary) {
+    res.status(404).json({ error: "Primary product not found" });
+    return;
+  }
+
+  const secondaryIds = [bodySprayProductId, beardProductId].filter(
+    (id): id is number => typeof id === "number",
+  );
+  const secondary = secondaryIds
+    .map((id) => found.find((p) => p.id === id))
+    .filter((p): p is (typeof found)[number] => Boolean(p));
+
+  if (secondary.length !== secondaryIds.length) {
+    res.status(404).json({ error: "One or more products not found" });
+    return;
+  }
+
+  const analysis = analyzeLayering(primary, secondary);
+
+  res.json(
+    AnalyzeLayeringResponse.parse({
+      productIds: [primary.id, ...secondary.map((p) => p.id)],
+      ...analysis,
+    }),
+  );
 });
 
 router.get("/combos/:id", async (req, res): Promise<void> => {

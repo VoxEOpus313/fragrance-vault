@@ -1,6 +1,6 @@
 import React from "react"
 import { Link, useLocation } from "wouter"
-import { Beaker, Layers, List, PlusCircle } from "lucide-react"
+import { Beaker, Layers, List, PlusCircle, Wand2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
@@ -11,6 +11,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     { href: "/collection", label: "Collection", icon: List },
     { href: "/add", label: "Add Product", icon: PlusCircle },
     { href: "/layering", label: "Layering", icon: Layers },
+    { href: "/ai-layering-studio", label: "AI Layering Studio", icon: Wand2 },
   ]
 
   return (

@@ -238,6 +238,36 @@ export const CreateComboResponse = zod.object({
 
 
 /**
+ * Computes a compatibility analysis (score, shared/complementary notes, conflicts, best season/occasion, temperature range, longevity, and projection) for a primary fragrance plus optional body spray and beard oil/balm, using products already in the inventory. Does not persist anything.
+ * @summary Analyze a potential layering combination
+ */
+export const AnalyzeLayeringBody = zod.object({
+  "primaryProductId": zod.number(),
+  "bodySprayProductId": zod.number().nullish(),
+  "beardProductId": zod.number().nullish()
+})
+
+export const analyzeLayeringResponseCompatibilityScoreMin = 0;
+export const analyzeLayeringResponseCompatibilityScoreMax = 100;
+
+
+
+export const AnalyzeLayeringResponse = zod.object({
+  "productIds": zod.array(zod.number()),
+  "compatibilityScore": zod.number().min(analyzeLayeringResponseCompatibilityScoreMin).max(analyzeLayeringResponseCompatibilityScoreMax),
+  "reason": zod.string(),
+  "sharedNotes": zod.array(zod.string()),
+  "complementaryNotes": zod.array(zod.string()),
+  "conflicts": zod.array(zod.string()),
+  "bestSeasons": zod.array(zod.string()),
+  "bestOccasions": zod.array(zod.string()),
+  "temperatureRange": zod.string(),
+  "longevity": zod.string(),
+  "projection": zod.string()
+})
+
+
+/**
  * @summary Get a combo
  */
 export const GetComboParams = zod.object({
