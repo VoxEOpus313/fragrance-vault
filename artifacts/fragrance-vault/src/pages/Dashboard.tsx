@@ -112,46 +112,8 @@ export default function Dashboard() {
           </Card>
         </div>
 
-        {/* Low Stock & Recent */}
+        {/* Recent */}
         <div className="lg:col-span-2 space-y-8">
-          
-          <div className="space-y-4">
-            <h2 className="text-2xl font-serif flex items-center gap-2">
-              <AlertCircle className="text-destructive w-5 h-5" /> Low on Stock
-            </h2>
-            {summary.lowStockProducts.length === 0 ? (
-              <Card className="bg-muted/30 border-dashed">
-                <CardContent className="p-8 text-center text-muted-foreground">
-                  Your cabinet is fully stocked.
-                </CardContent>
-              </Card>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {summary.lowStockProducts.map(product => (
-                  <Link key={product.id} href={`/collection/${product.id}`}>
-                    <Card className="hover:border-primary/50 transition-colors cursor-pointer group">
-                      <CardContent className="p-4 flex gap-4">
-                        <div className="w-12 h-12 rounded bg-destructive/10 flex items-center justify-center flex-shrink-0">
-                          <Droplet className="w-6 h-6 text-destructive group-hover:scale-110 transition-transform" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h4 className="font-serif text-lg truncate">{product.name}</h4>
-                          <p className="text-sm text-muted-foreground truncate">{product.brand}</p>
-                          <div className="mt-2 w-full bg-muted rounded-full h-1.5">
-                            <div 
-                              className="bg-destructive h-1.5 rounded-full" 
-                              style={{ width: `${product.amountRemainingPercent}%` }}
-                            />
-                          </div>
-                          <p className="text-xs text-destructive mt-1 font-medium">{product.amountRemainingPercent}% remaining</p>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
 
           <div className="space-y-4">
             <h2 className="text-2xl font-serif flex items-center gap-2">
