@@ -34,7 +34,12 @@ import type {
   ProductInput,
   ProductUpdate,
   RecommendationList,
-  RecommendationRequest
+  RecommendationRequest,
+  WearLog,
+  WearLogInput,
+  WearLogUpdate,
+  WearTodayRequest,
+  WearTodayResponse
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -1106,6 +1111,221 @@ export function useGetComboSuggestions<TData = Awaited<ReturnType<typeof getComb
 
 
 
+
+export const getGetWearTodayRecommendationUrl = () => {
+
+
+
+
+  return `/api/wear-today/recommend`
+}
+
+/**
+ * Scores the collection against the supplied destination, desired scent character, temperature, and time of day, and returns the best fragrance + optional body spray + optional beard oil/balm stack plus two alternatives. Does not persist anything.
+ * @summary Get a context-aware "what should I wear today" recommendation
+ */
+export const getWearTodayRecommendation = async (wearTodayRequest: WearTodayRequest, options?: RequestInit): Promise<WearTodayResponse> => {
+
+  return customFetch<WearTodayResponse>(getGetWearTodayRecommendationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(wearTodayRequest)
+  }
+);}
+
+
+
+
+
+export const getGetWearTodayRecommendationMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getWearTodayRecommendation>>, TError,{data: BodyType<WearTodayRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof getWearTodayRecommendation>>, TError,{data: BodyType<WearTodayRequest>}, TContext> => {
+
+const mutationKey = ['getWearTodayRecommendation'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getWearTodayRecommendation>>, {data: BodyType<WearTodayRequest>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  getWearTodayRecommendation(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GetWearTodayRecommendationMutationResult = NonNullable<Awaited<ReturnType<typeof getWearTodayRecommendation>>>
+    export type GetWearTodayRecommendationMutationBody = BodyType<WearTodayRequest>
+    export type GetWearTodayRecommendationMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Get a context-aware "what should I wear today" recommendation
+ */
+export const useGetWearTodayRecommendation = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getWearTodayRecommendation>>, TError,{data: BodyType<WearTodayRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof getWearTodayRecommendation>>,
+        TError,
+        {data: BodyType<WearTodayRequest>},
+        TContext
+      > => {
+      return useMutation(getGetWearTodayRecommendationMutationOptions(options));
+    }
+
+export const getCreateWearLogUrl = () => {
+
+
+
+
+  return `/api/wear-logs`
+}
+
+/**
+ * @summary Save a Wear Today recommendation as a favorite and/or journal entry
+ */
+export const createWearLog = async (wearLogInput: WearLogInput, options?: RequestInit): Promise<WearLog> => {
+
+  return customFetch<WearLog>(getCreateWearLogUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(wearLogInput)
+  }
+);}
+
+
+
+
+
+export const getCreateWearLogMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWearLog>>, TError,{data: BodyType<WearLogInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createWearLog>>, TError,{data: BodyType<WearLogInput>}, TContext> => {
+
+const mutationKey = ['createWearLog'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createWearLog>>, {data: BodyType<WearLogInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createWearLog(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateWearLogMutationResult = NonNullable<Awaited<ReturnType<typeof createWearLog>>>
+    export type CreateWearLogMutationBody = BodyType<WearLogInput>
+    export type CreateWearLogMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Save a Wear Today recommendation as a favorite and/or journal entry
+ */
+export const useCreateWearLog = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWearLog>>, TError,{data: BodyType<WearLogInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createWearLog>>,
+        TError,
+        {data: BodyType<WearLogInput>},
+        TContext
+      > => {
+      return useMutation(getCreateWearLogMutationOptions(options));
+    }
+
+export const getUpdateWearLogUrl = (id: number,) => {
+
+
+
+
+  return `/api/wear-logs/${id}`
+}
+
+/**
+ * @summary Update the favorite/journal flags on a saved Wear Today entry
+ */
+export const updateWearLog = async (id: number,
+    wearLogUpdate: WearLogUpdate, options?: RequestInit): Promise<WearLog> => {
+
+  return customFetch<WearLog>(getUpdateWearLogUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(wearLogUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateWearLogMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWearLog>>, TError,{id: number;data: BodyType<WearLogUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateWearLog>>, TError,{id: number;data: BodyType<WearLogUpdate>}, TContext> => {
+
+const mutationKey = ['updateWearLog'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateWearLog>>, {id: number;data: BodyType<WearLogUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateWearLog(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateWearLogMutationResult = NonNullable<Awaited<ReturnType<typeof updateWearLog>>>
+    export type UpdateWearLogMutationBody = BodyType<WearLogUpdate>
+    export type UpdateWearLogMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Update the favorite/journal flags on a saved Wear Today entry
+ */
+export const useUpdateWearLog = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWearLog>>, TError,{id: number;data: BodyType<WearLogUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateWearLog>>,
+        TError,
+        {id: number;data: BodyType<WearLogUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateWearLogMutationOptions(options));
+    }
 
 export const getGetDashboardSummaryUrl = () => {
 

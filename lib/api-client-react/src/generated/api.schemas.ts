@@ -398,6 +398,122 @@ export interface DashboardSummary {
   savedComboCount: number;
 }
 
+export type WearTodayDestination = typeof WearTodayDestination[keyof typeof WearTodayDestination];
+
+
+export const WearTodayDestination = {
+  office: 'office',
+  casual: 'casual',
+  date_night: 'date_night',
+  formal: 'formal',
+  gym: 'gym',
+  travel: 'travel',
+  staying_home: 'staying_home',
+  custom: 'custom',
+} as const;
+
+export type WearTodayScentVibe = typeof WearTodayScentVibe[keyof typeof WearTodayScentVibe];
+
+
+export const WearTodayScentVibe = {
+  fresh_clean: 'fresh_clean',
+  professional: 'professional',
+  confident: 'confident',
+  sexy: 'sexy',
+  warm_cozy: 'warm_cozy',
+  luxurious: 'luxurious',
+  relaxed: 'relaxed',
+  bold: 'bold',
+} as const;
+
+export type WearTodayTimeOfDay = typeof WearTodayTimeOfDay[keyof typeof WearTodayTimeOfDay];
+
+
+export const WearTodayTimeOfDay = {
+  morning: 'morning',
+  afternoon: 'afternoon',
+  evening: 'evening',
+  night: 'night',
+} as const;
+
+export interface WearTodayRequest {
+  destination: WearTodayDestination;
+  /** @nullable */
+  customDestination?: string | null;
+  scentVibe: WearTodayScentVibe;
+  /**
+     * @minimum -50
+     * @maximum 130
+     */
+  temperatureF: number;
+  timeOfDay: WearTodayTimeOfDay;
+  excludeProductIds?: number[];
+}
+
+export type WearTodayRecommendation = LayeringAnalysis & {
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  confidenceScore: number;
+  contextReasons: string[];
+  destinationLabel: string;
+};
+
+export interface WearTodayResponse {
+  recommendation: WearTodayRecommendation;
+  alternatives: WearTodayRecommendation[];
+}
+
+export interface WearLog {
+  id: number;
+  primaryProductId: number;
+  /** @nullable */
+  bodySprayProductId?: number | null;
+  /** @nullable */
+  beardProductId?: number | null;
+  destination: WearTodayDestination;
+  /** @nullable */
+  customDestination?: string | null;
+  scentVibe: WearTodayScentVibe;
+  temperatureF: number;
+  timeOfDay: WearTodayTimeOfDay;
+  compatibilityScore: number;
+  confidenceScore: number;
+  longevity: string;
+  projection: string;
+  reason: string;
+  isFavorite: boolean;
+  inJournal: boolean;
+  createdAt: string;
+}
+
+export interface WearLogInput {
+  primaryProductId: number;
+  /** @nullable */
+  bodySprayProductId?: number | null;
+  /** @nullable */
+  beardProductId?: number | null;
+  destination: WearTodayDestination;
+  /** @nullable */
+  customDestination?: string | null;
+  scentVibe: WearTodayScentVibe;
+  temperatureF: number;
+  timeOfDay: WearTodayTimeOfDay;
+  compatibilityScore: number;
+  confidenceScore: number;
+  longevity: string;
+  projection: string;
+  reason: string;
+  isFavorite?: boolean;
+  inJournal?: boolean;
+}
+
+export interface WearLogUpdate {
+  isFavorite?: boolean;
+  inJournal?: boolean;
+}
+
 export type ListProductsParams = {
 category?: ProductCategory;
 search?: string;

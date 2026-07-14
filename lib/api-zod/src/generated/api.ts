@@ -405,6 +405,155 @@ export const GetComboSuggestionsResponse = zod.array(GetComboSuggestionsResponse
 
 
 /**
+ * Scores the collection against the supplied destination, desired scent character, temperature, and time of day, and returns the best fragrance + optional body spray + optional beard oil/balm stack plus two alternatives. Does not persist anything.
+ * @summary Get a context-aware "what should I wear today" recommendation
+ */
+export const getWearTodayRecommendationBodyTemperatureFMin = -50;
+export const getWearTodayRecommendationBodyTemperatureFMax = 130;
+
+
+
+export const GetWearTodayRecommendationBody = zod.object({
+  "destination": zod.enum(['office', 'casual', 'date_night', 'formal', 'gym', 'travel', 'staying_home', 'custom']),
+  "customDestination": zod.string().nullish(),
+  "scentVibe": zod.enum(['fresh_clean', 'professional', 'confident', 'sexy', 'warm_cozy', 'luxurious', 'relaxed', 'bold']),
+  "temperatureF": zod.number().min(getWearTodayRecommendationBodyTemperatureFMin).max(getWearTodayRecommendationBodyTemperatureFMax),
+  "timeOfDay": zod.enum(['morning', 'afternoon', 'evening', 'night']),
+  "excludeProductIds": zod.array(zod.number()).optional()
+})
+
+export const getWearTodayRecommendationResponseRecommendationOneCompatibilityScoreMin = 0;
+export const getWearTodayRecommendationResponseRecommendationOneCompatibilityScoreMax = 100;
+
+export const getWearTodayRecommendationResponseRecommendationTwoConfidenceScoreMin = 0;
+export const getWearTodayRecommendationResponseRecommendationTwoConfidenceScoreMax = 100;
+
+export const getWearTodayRecommendationResponseAlternativesItemOneCompatibilityScoreMin = 0;
+export const getWearTodayRecommendationResponseAlternativesItemOneCompatibilityScoreMax = 100;
+
+export const getWearTodayRecommendationResponseAlternativesItemTwoConfidenceScoreMin = 0;
+export const getWearTodayRecommendationResponseAlternativesItemTwoConfidenceScoreMax = 100;
+
+
+
+export const GetWearTodayRecommendationResponse = zod.object({
+  "recommendation": zod.object({
+  "productIds": zod.array(zod.number()),
+  "compatibilityScore": zod.number().min(getWearTodayRecommendationResponseRecommendationOneCompatibilityScoreMin).max(getWearTodayRecommendationResponseRecommendationOneCompatibilityScoreMax),
+  "matchCategory": zod.enum(['Excellent Match', 'Very Good', 'Good', 'Experimental', 'Avoid']),
+  "reason": zod.string(),
+  "reasons": zod.array(zod.string()).describe('Short, explainable bullet points describing why this combination received its score.'),
+  "sharedNotes": zod.array(zod.string()),
+  "complementaryNotes": zod.array(zod.string()),
+  "conflicts": zod.array(zod.string()),
+  "bestSeasons": zod.array(zod.string()),
+  "bestOccasions": zod.array(zod.string()),
+  "temperatureRange": zod.string(),
+  "longevity": zod.string(),
+  "projection": zod.string()
+}).and(zod.object({
+  "confidenceScore": zod.number().min(getWearTodayRecommendationResponseRecommendationTwoConfidenceScoreMin).max(getWearTodayRecommendationResponseRecommendationTwoConfidenceScoreMax),
+  "contextReasons": zod.array(zod.string()),
+  "destinationLabel": zod.string()
+})),
+  "alternatives": zod.array(zod.object({
+  "productIds": zod.array(zod.number()),
+  "compatibilityScore": zod.number().min(getWearTodayRecommendationResponseAlternativesItemOneCompatibilityScoreMin).max(getWearTodayRecommendationResponseAlternativesItemOneCompatibilityScoreMax),
+  "matchCategory": zod.enum(['Excellent Match', 'Very Good', 'Good', 'Experimental', 'Avoid']),
+  "reason": zod.string(),
+  "reasons": zod.array(zod.string()).describe('Short, explainable bullet points describing why this combination received its score.'),
+  "sharedNotes": zod.array(zod.string()),
+  "complementaryNotes": zod.array(zod.string()),
+  "conflicts": zod.array(zod.string()),
+  "bestSeasons": zod.array(zod.string()),
+  "bestOccasions": zod.array(zod.string()),
+  "temperatureRange": zod.string(),
+  "longevity": zod.string(),
+  "projection": zod.string()
+}).and(zod.object({
+  "confidenceScore": zod.number().min(getWearTodayRecommendationResponseAlternativesItemTwoConfidenceScoreMin).max(getWearTodayRecommendationResponseAlternativesItemTwoConfidenceScoreMax),
+  "contextReasons": zod.array(zod.string()),
+  "destinationLabel": zod.string()
+})))
+})
+
+
+/**
+ * @summary Save a Wear Today recommendation as a favorite and/or journal entry
+ */
+export const CreateWearLogBody = zod.object({
+  "primaryProductId": zod.number(),
+  "bodySprayProductId": zod.number().nullish(),
+  "beardProductId": zod.number().nullish(),
+  "destination": zod.enum(['office', 'casual', 'date_night', 'formal', 'gym', 'travel', 'staying_home', 'custom']),
+  "customDestination": zod.string().nullish(),
+  "scentVibe": zod.enum(['fresh_clean', 'professional', 'confident', 'sexy', 'warm_cozy', 'luxurious', 'relaxed', 'bold']),
+  "temperatureF": zod.number(),
+  "timeOfDay": zod.enum(['morning', 'afternoon', 'evening', 'night']),
+  "compatibilityScore": zod.number(),
+  "confidenceScore": zod.number(),
+  "longevity": zod.string(),
+  "projection": zod.string(),
+  "reason": zod.string(),
+  "isFavorite": zod.boolean().optional(),
+  "inJournal": zod.boolean().optional()
+})
+
+export const CreateWearLogResponse = zod.object({
+  "id": zod.number(),
+  "primaryProductId": zod.number(),
+  "bodySprayProductId": zod.number().nullish(),
+  "beardProductId": zod.number().nullish(),
+  "destination": zod.enum(['office', 'casual', 'date_night', 'formal', 'gym', 'travel', 'staying_home', 'custom']),
+  "customDestination": zod.string().nullish(),
+  "scentVibe": zod.enum(['fresh_clean', 'professional', 'confident', 'sexy', 'warm_cozy', 'luxurious', 'relaxed', 'bold']),
+  "temperatureF": zod.number(),
+  "timeOfDay": zod.enum(['morning', 'afternoon', 'evening', 'night']),
+  "compatibilityScore": zod.number(),
+  "confidenceScore": zod.number(),
+  "longevity": zod.string(),
+  "projection": zod.string(),
+  "reason": zod.string(),
+  "isFavorite": zod.boolean(),
+  "inJournal": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Update the favorite/journal flags on a saved Wear Today entry
+ */
+export const UpdateWearLogParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateWearLogBody = zod.object({
+  "isFavorite": zod.boolean().optional(),
+  "inJournal": zod.boolean().optional()
+})
+
+export const UpdateWearLogResponse = zod.object({
+  "id": zod.number(),
+  "primaryProductId": zod.number(),
+  "bodySprayProductId": zod.number().nullish(),
+  "beardProductId": zod.number().nullish(),
+  "destination": zod.enum(['office', 'casual', 'date_night', 'formal', 'gym', 'travel', 'staying_home', 'custom']),
+  "customDestination": zod.string().nullish(),
+  "scentVibe": zod.enum(['fresh_clean', 'professional', 'confident', 'sexy', 'warm_cozy', 'luxurious', 'relaxed', 'bold']),
+  "temperatureF": zod.number(),
+  "timeOfDay": zod.enum(['morning', 'afternoon', 'evening', 'night']),
+  "compatibilityScore": zod.number(),
+  "confidenceScore": zod.number(),
+  "longevity": zod.string(),
+  "projection": zod.string(),
+  "reason": zod.string(),
+  "isFavorite": zod.boolean(),
+  "inJournal": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
  * @summary Get inventory summary stats
  */
 export const getDashboardSummaryResponseLowStockProductsItemAmountRemainingPercentMin = 0;

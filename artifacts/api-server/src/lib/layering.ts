@@ -741,6 +741,259 @@ export function rankRecommendations(
  * "layers" of a routine so the suggestion reads like a real routine
  * rather than two competing perfumes.
  */
+// ---------------------------------------------------------------------------
+// Wear Today
+// ---------------------------------------------------------------------------
+// Turns a short "where are you going / how do you want to smell / what's the
+// weather" questionnaire into a scored, explainable recommendation built
+// entirely from the user's existing collection and the rule-based engine
+// above — no new scoring model, just context-aware weighting on top of it.
+
+export type WearTodayDestination =
+  | "office"
+  | "casual"
+  | "date_night"
+  | "formal"
+  | "gym"
+  | "travel"
+  | "staying_home"
+  | "custom";
+
+export type WearTodayScentVibe =
+  | "fresh_clean"
+  | "professional"
+  | "confident"
+  | "sexy"
+  | "warm_cozy"
+  | "luxurious"
+  | "relaxed"
+  | "bold";
+
+export type WearTodayTimeOfDay = "morning" | "afternoon" | "evening" | "night";
+
+export interface WearTodayContext {
+  destination: WearTodayDestination;
+  customDestination?: string | null;
+  scentVibe: WearTodayScentVibe;
+  temperatureF: number;
+  timeOfDay: WearTodayTimeOfDay;
+  /** Product ids to skip as the primary fragrance (used by "try another"). */
+  excludeProductIds?: number[];
+}
+
+export interface WearTodayRecommendation extends LayeringAnalysisResult {
+  productIds: number[];
+  confidenceScore: number;
+  contextReasons: string[];
+  destinationLabel: string;
+}
+
+export interface WearTodayResult {
+  recommendation: WearTodayRecommendation;
+  alternatives: WearTodayRecommendation[];
+}
+
+// Every destination maps onto one of the four occasion labels the core
+// engine already understands, so gym/travel/staying-home/custom plans still
+// benefit from real occasion scoring instead of being ignored.
+const DESTINATION_OCCASION_LABEL: Record<WearTodayDestination, string> = {
+  office: "Office",
+  casual: "Casual",
+  date_night: "Date Night",
+  formal: "Formal",
+  gym: "Casual",
+  travel: "Casual",
+  staying_home: "Casual",
+  custom: "Casual",
+};
+
+const DESTINATION_DISPLAY_LABEL: Record<WearTodayDestination, string> = {
+  office: "Office",
+  casual: "Casual",
+  date_night: "Date Night",
+  formal: "Formal Event",
+  gym: "Gym",
+  travel: "Travel",
+  staying_home: "Staying Home",
+  custom: "Custom",
+};
+
+// Which fragrance families read as each "how do you want to smell" vibe.
+const SCENT_VIBE_FAMILIES: Record<WearTodayScentVibe, Family[]> = {
+  fresh_clean: ["citrus", "fresh", "aquatic", "green"],
+  professional: ["citrus", "fresh", "aromatic", "woody"],
+  confident: ["woody", "amber", "spicy"],
+  sexy: ["musk", "amber", "vanilla", "oud", "spicy"],
+  warm_cozy: ["vanilla", "gourmand", "amber", "spicy"],
+  luxurious: ["oud", "amber", "leather", "resinous"],
+  relaxed: ["aromatic", "green", "musk", "fresh"],
+  bold: ["oud", "leather", "tobacco", "spicy", "woody"],
+};
+
+const SCENT_VIBE_LABEL: Record<WearTodayScentVibe, string> = {
+  fresh_clean: "fresh & clean",
+  professional: "professional",
+  confident: "confident",
+  sexy: "sexy",
+  warm_cozy: "warm & cozy",
+  luxurious: "luxurious",
+  relaxed: "relaxed",
+  bold: "bold",
+};
+
+/** Rough season a temperature reads as, used to check seasonal fit. */
+function temperatureSeason(temperatureF: number): "Winter" | "Fall" | "Spring" | "Summer" {
+  if (temperatureF < 45) return "Winter";
+  if (temperatureF < 65) return "Fall";
+  if (temperatureF < 82) return "Spring";
+  return "Summer";
+}
+
+const TIME_INTENSITY_PREFERENCE: Record<WearTodayTimeOfDay, string[]> = {
+  morning: ["light", "moderate"],
+  afternoon: ["light", "moderate"],
+  evening: ["moderate", "strong"],
+  night: ["moderate", "strong"],
+};
+
+/** Sum of family weights (across all products in a stack) that fall inside a target family set. */
+function vibeMatchRatio(profiles: ProductProfile[], families: Family[]): number {
+  const familySet = new Set(families);
+  let matched = 0;
+  let total = 0;
+  for (const profile of profiles) {
+    for (const [family, weight] of Object.entries(profile.weights) as [Family, number][]) {
+      total += weight;
+      if (familySet.has(family)) matched += weight;
+    }
+  }
+  if (total === 0) return 0;
+  return matched / total;
+}
+
+/** Scores a candidate stack against the Wear Today context, layered on top of the core compatibility score. */
+function scoreAgainstContext(
+  products: Product[],
+  context: WearTodayContext,
+): { analysis: LayeringAnalysisResult; contextScore: number; confidenceScore: number; contextReasons: string[] } {
+  const analysis = computeLayeringScore(products);
+  const profiles = products.map(profileProduct);
+  const reasons: string[] = [];
+  let bonus = 0;
+
+  const occasionLabel = DESTINATION_OCCASION_LABEL[context.destination];
+  const occasionMatch = analysis.bestOccasions.includes(occasionLabel);
+  if (occasionMatch) {
+    bonus += 10;
+    reasons.push(`Well suited for ${DESTINATION_DISPLAY_LABEL[context.destination]} based on its occasion profile.`);
+  } else {
+    bonus -= 4;
+  }
+
+  const vibeRatio = vibeMatchRatio(profiles, SCENT_VIBE_FAMILIES[context.scentVibe]);
+  bonus += vibeRatio * 20;
+  if (vibeRatio >= 0.4) {
+    reasons.push(`Its dominant notes line up with a ${SCENT_VIBE_LABEL[context.scentVibe]} character.`);
+  }
+
+  const tempSeason = temperatureSeason(context.temperatureF);
+  const seasonMatch = analysis.bestSeasons.includes(tempSeason) || analysis.bestSeasons.includes("Year-round");
+  if (seasonMatch) {
+    bonus += 8;
+    reasons.push(`Performs well at ${context.temperatureF}°F, in its ${tempSeason.toLowerCase()}-appropriate range.`);
+  } else {
+    bonus -= 4;
+  }
+
+  const avgIntensity =
+    products.reduce((sum, p) => sum + (INTENSITY_RANK[p.intensity ?? ""] ?? 2), 0) / products.length;
+  const preferred = TIME_INTENSITY_PREFERENCE[context.timeOfDay];
+  const preferredRanks = preferred.map((i) => INTENSITY_RANK[i] ?? 2);
+  const timeMatch = avgIntensity >= Math.min(...preferredRanks) - 0.4 && avgIntensity <= Math.max(...preferredRanks) + 0.4;
+  if (timeMatch) {
+    bonus += 6;
+    reasons.push(`Its projection fits a ${context.timeOfDay} wear.`);
+  } else {
+    bonus -= 3;
+  }
+
+  const contextScore = analysis.rawScore + bonus;
+  const confidenceScore = Math.max(
+    5,
+    Math.min(
+      100,
+      Math.round(
+        (occasionMatch ? 25 : 8) + vibeRatio * 35 + (seasonMatch ? 25 : 8) + (timeMatch ? 15 : 5),
+      ),
+    ),
+  );
+
+  return { analysis, contextScore, confidenceScore, contextReasons: reasons };
+}
+
+/**
+ * Builds the best fragrance + optional body spray + optional beard oil/balm
+ * stack for a given context, plus two runner-up alternatives — using only
+ * products already in the collection.
+ */
+export function getWearTodayRecommendations(
+  products: Product[],
+  context: WearTodayContext,
+): WearTodayResult | null {
+  const exclude = new Set(context.excludeProductIds ?? []);
+  const fragrances = products.filter((p) => FRAGRANCE_CATEGORIES.has(p.category) && !exclude.has(p.id));
+  const bodySprayOptions = products.filter((p) => ["body_wash", "lotion", "cream"].includes(p.category));
+  const beardOptions = products.filter((p) => ["beard_oil", "beard_butter", "beard_balm"].includes(p.category));
+
+  if (fragrances.length === 0) return null;
+
+  // Rank solo fragrances against context first so we don't have to evaluate
+  // the full spray x beard cartesian product for every candidate.
+  const soloRanked = fragrances
+    .map((fragrance) => ({ fragrance, ...scoreAgainstContext([fragrance], context) }))
+    .sort((a, b) => b.contextScore - a.contextScore);
+
+  const shortlist = soloRanked.slice(0, Math.min(8, soloRanked.length));
+
+  const built = shortlist.map(({ fragrance }) => {
+    const bestSecondary = (options: Product[]) => {
+      if (options.length === 0) return null;
+      const scored = options
+        .map((option) => ({ option, result: computeLayeringScore([fragrance, option]) }))
+        .sort((a, b) => b.result.rawScore - a.result.rawScore);
+      const best = scored[0]!;
+      return best.result.compatibilityScore >= 65 ? best.option : null;
+    };
+
+    const spray = bestSecondary(bodySprayOptions);
+    const beard = bestSecondary(beardOptions);
+    const stack = [fragrance, spray, beard].filter((p): p is Product => Boolean(p));
+
+    return { stack, ...scoreAgainstContext(stack, context) };
+  });
+
+  built.sort((a, b) => b.contextScore - a.contextScore);
+
+  const toRecommendation = (entry: (typeof built)[number]): WearTodayRecommendation => ({
+    productIds: entry.stack.map((p) => p.id),
+    ...entry.analysis,
+    confidenceScore: entry.confidenceScore,
+    contextReasons: entry.contextReasons,
+    destinationLabel:
+      context.destination === "custom" && context.customDestination
+        ? context.customDestination
+        : DESTINATION_DISPLAY_LABEL[context.destination],
+  });
+
+  const [top, ...rest] = built;
+  if (!top) return null;
+
+  return {
+    recommendation: toRecommendation(top),
+    alternatives: rest.slice(0, 2).map(toRecommendation),
+  };
+}
+
 export function generateComboSuggestions(
   products: Product[],
 ): ComboSuggestionResult[] {

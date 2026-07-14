@@ -5,7 +5,7 @@ import {
 } from "@workspace/api-client-react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Droplet, AlertCircle, Clock, Sparkles } from "lucide-react"
+import { Droplet, AlertCircle, Clock, Sparkles, ArrowRight } from "lucide-react"
 import { Link } from "wouter"
 import { formatCategory } from "@/lib/utils"
 
@@ -35,6 +35,28 @@ export default function Dashboard() {
           An overview of your collection. Discover new combinations and keep track of your signature scents.
         </p>
       </header>
+
+      {/* Wear Today — primary feature */}
+      <Link href="/wear-today">
+        <Card className="relative overflow-hidden border-primary/30 bg-gradient-to-br from-primary/10 via-card to-card hover:border-primary/60 hover:shadow-lg transition-all cursor-pointer group">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl -mr-20 -mt-20" />
+          <CardContent className="relative p-8 md:p-10 flex flex-col md:flex-row md:items-center gap-6">
+            <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground shrink-0 shadow-md group-hover:scale-105 transition-transform">
+              <Sparkles size={28} />
+            </div>
+            <div className="flex-1 space-y-1.5">
+              <h2 className="text-2xl md:text-3xl font-serif text-foreground tracking-tight">Wear Today</h2>
+              <p className="text-muted-foreground leading-relaxed max-w-xl">
+                Tell us where you're headed and how you want to smell — we'll recommend the best fragrance stack from your own collection, with the reasoning behind it.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 text-primary font-medium shrink-0 self-start md:self-center">
+              Start
+              <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+            </div>
+          </CardContent>
+        </Card>
+      </Link>
 
       {/* Top Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">

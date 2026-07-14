@@ -1,6 +1,6 @@
 import React from "react"
 import { Link, useLocation } from "wouter"
-import { Beaker, Layers, List, PlusCircle, Wand2 } from "lucide-react"
+import { Beaker, Layers, List, PlusCircle, Sparkles, Wand2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
@@ -8,6 +8,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   const navItems = [
     { href: "/", label: "Dashboard", icon: Beaker },
+    { href: "/wear-today", label: "Wear Today", icon: Sparkles },
     { href: "/collection", label: "Collection", icon: List },
     { href: "/add", label: "Add Product", icon: PlusCircle },
     { href: "/layering", label: "Layering", icon: Layers },

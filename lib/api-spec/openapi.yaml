@@ -16,6 +16,8 @@ tags:
     description: Layering combinations
   - name: dashboard
     description: Summary and suggestion endpoints
+  - name: wear-today
+    description: Context-aware "what should I wear today" recommendation flow
 paths:
   /healthz:
     get:
@@ -325,6 +327,88 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/ComboSuggestion"
+
+  /wear-today/recommend:
+    post:
+      operationId: getWearTodayRecommendation
+      tags: [wear-today]
+      summary: Get a context-aware "what should I wear today" recommendation
+      description: Scores the collection against the supplied destination, desired scent character, temperature, and time of day, and returns the best fragrance + optional body spray + optional beard oil/balm stack plus two alternatives. Does not persist anything.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WearTodayRequest"
+      responses:
+        "200":
+          description: Recommendation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WearTodayResponse"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: No fragrances available to recommend from
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /wear-logs:
+    post:
+      operationId: createWearLog
+      tags: [wear-today]
+      summary: Save a Wear Today recommendation as a favorite and/or journal entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WearLogInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WearLog"
+
+  /wear-logs/{id}:
+    patch:
+      operationId: updateWearLog
+      tags: [wear-today]
+      summary: Update the favorite/journal flags on a saved Wear Today entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WearLogUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WearLog"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 
   /dashboard/summary:
     get:
@@ -752,6 +836,203 @@ components:
         - lowStockProducts
         - recentlyAdded
         - savedComboCount
+
+    WearTodayDestination:
+      type: string
+      enum:
+        - office
+        - casual
+        - date_night
+        - formal
+        - gym
+        - travel
+        - staying_home
+        - custom
+
+    WearTodayScentVibe:
+      type: string
+      enum:
+        - fresh_clean
+        - professional
+        - confident
+        - sexy
+        - warm_cozy
+        - luxurious
+        - relaxed
+        - bold
+
+    WearTodayTimeOfDay:
+      type: string
+      enum:
+        - morning
+        - afternoon
+        - evening
+        - night
+
+    WearTodayRequest:
+      type: object
+      properties:
+        destination:
+          $ref: "#/components/schemas/WearTodayDestination"
+        customDestination:
+          type: ["string", "null"]
+        scentVibe:
+          $ref: "#/components/schemas/WearTodayScentVibe"
+        temperatureF:
+          type: integer
+          minimum: -50
+          maximum: 130
+        timeOfDay:
+          $ref: "#/components/schemas/WearTodayTimeOfDay"
+        excludeProductIds:
+          type: array
+          items:
+            type: integer
+      required:
+        - destination
+        - scentVibe
+        - temperatureF
+        - timeOfDay
+
+    WearTodayRecommendation:
+      allOf:
+        - $ref: "#/components/schemas/LayeringAnalysis"
+        - type: object
+          properties:
+            confidenceScore:
+              type: integer
+              minimum: 0
+              maximum: 100
+            contextReasons:
+              type: array
+              items:
+                type: string
+            destinationLabel:
+              type: string
+          required:
+            - confidenceScore
+            - contextReasons
+            - destinationLabel
+
+    WearTodayResponse:
+      type: object
+      properties:
+        recommendation:
+          $ref: "#/components/schemas/WearTodayRecommendation"
+        alternatives:
+          type: array
+          items:
+            $ref: "#/components/schemas/WearTodayRecommendation"
+      required:
+        - recommendation
+        - alternatives
+
+    WearLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        primaryProductId:
+          type: integer
+        bodySprayProductId:
+          type: ["integer", "null"]
+        beardProductId:
+          type: ["integer", "null"]
+        destination:
+          $ref: "#/components/schemas/WearTodayDestination"
+        customDestination:
+          type: ["string", "null"]
+        scentVibe:
+          $ref: "#/components/schemas/WearTodayScentVibe"
+        temperatureF:
+          type: integer
+        timeOfDay:
+          $ref: "#/components/schemas/WearTodayTimeOfDay"
+        compatibilityScore:
+          type: integer
+        confidenceScore:
+          type: integer
+        longevity:
+          type: string
+        projection:
+          type: string
+        reason:
+          type: string
+        isFavorite:
+          type: boolean
+        inJournal:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - primaryProductId
+        - destination
+        - scentVibe
+        - temperatureF
+        - timeOfDay
+        - compatibilityScore
+        - confidenceScore
+        - longevity
+        - projection
+        - reason
+        - isFavorite
+        - inJournal
+        - createdAt
+
+    WearLogInput:
+      type: object
+      properties:
+        primaryProductId:
+          type: integer
+        bodySprayProductId:
+          type: ["integer", "null"]
+        beardProductId:
+          type: ["integer", "null"]
+        destination:
+          $ref: "#/components/schemas/WearTodayDestination"
+        customDestination:
+          type: ["string", "null"]
+        scentVibe:
+          $ref: "#/components/schemas/WearTodayScentVibe"
+        temperatureF:
+          type: integer
+        timeOfDay:
+          $ref: "#/components/schemas/WearTodayTimeOfDay"
+        compatibilityScore:
+          type: integer
+        confidenceScore:
+          type: integer
+        longevity:
+          type: string
+        projection:
+          type: string
+        reason:
+          type: string
+        isFavorite:
+          type: boolean
+        inJournal:
+          type: boolean
+      required:
+        - primaryProductId
+        - destination
+        - scentVibe
+        - temperatureF
+        - timeOfDay
+        - compatibilityScore
+        - confidenceScore
+        - longevity
+        - projection
+        - reason
+
+    WearLogUpdate:
+      type: object
+      properties:
+        isFavorite:
+          type: boolean
+        inJournal:
+          type: boolean
 
     CategoryCount:
       type: object
