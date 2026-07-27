@@ -1,41 +1,23 @@
 import React, { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Link } from "wouter"
-import { Layers, Sparkles, Heart, Cloud, Wind, Sun, Clock, Thermometer, ChevronRight } from "lucide-react"
+import { Layers, Sparkles, Heart, Cloud, Wind, Sun, Clock, ChevronRight } from "lucide-react"
 import { useListProducts } from "@workspace/api-client-react"
 
 /* ─────────────────────────────────────────────
-   Door panel component
+   Door panel component — silver lacquer
 ───────────────────────────────────────────── */
 function DoorPanel({ side }: { side: "left" | "right" }) {
   const isLeft = side === "left"
   return (
     <div className="absolute inset-0 overflow-hidden">
-      {/* Base lacquer */}
+      {/* Base silver lacquer — no highlights, flat metallic */}
       <div
         className="absolute inset-0"
         style={{
           background: isLeft
-            ? "linear-gradient(135deg, #252528 0%, #1a1a1c 40%, #111112 70%, #080809 100%)"
-            : "linear-gradient(225deg, #252528 0%, #1a1a1c 40%, #111112 70%, #080809 100%)",
-        }}
-      />
-      {/* Primary gloss highlight */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background: isLeft
-            ? "linear-gradient(160deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.04) 30%, transparent 60%)"
-            : "linear-gradient(20deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.04) 30%, transparent 60%)",
-        }}
-      />
-      {/* Secondary softer highlight */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background: isLeft
-            ? "radial-gradient(ellipse at 30% 20%, rgba(255,255,255,0.05) 0%, transparent 60%)"
-            : "radial-gradient(ellipse at 70% 20%, rgba(255,255,255,0.05) 0%, transparent 60%)",
+            ? "linear-gradient(135deg, #d4d4dc 0%, #c2c2cc 35%, #b6b6c0 65%, #acacb8 100%)"
+            : "linear-gradient(225deg, #d4d4dc 0%, #c2c2cc 35%, #b6b6c0 65%, #acacb8 100%)",
         }}
       />
       {/* Outer frame */}
@@ -43,8 +25,8 @@ function DoorPanel({ side }: { side: "left" | "right" }) {
         className="absolute pointer-events-none"
         style={{
           inset: "10px",
-          border: "1px solid rgba(255,255,255,0.18)",
-          boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.8)",
+          border: "1px solid rgba(70,70,85,0.25)",
+          boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.5)",
         }}
       />
       {/* Inner recessed panel */}
@@ -52,8 +34,8 @@ function DoorPanel({ side }: { side: "left" | "right" }) {
         className="absolute pointer-events-none"
         style={{
           inset: "28px",
-          border: "1px solid rgba(255,255,255,0.08)",
-          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)",
+          border: "1px solid rgba(70,70,85,0.18)",
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.4)",
         }}
       />
       {/* Upper panel detail */}
@@ -64,7 +46,7 @@ function DoorPanel({ side }: { side: "left" | "right" }) {
           left: "28px",
           right: "28px",
           height: "35%",
-          border: "1px solid rgba(255,255,255,0.06)",
+          border: "1px solid rgba(70,70,85,0.12)",
           borderBottom: "none",
         }}
       />
@@ -76,12 +58,12 @@ function DoorPanel({ side }: { side: "left" | "right" }) {
           left: "28px",
           right: "28px",
           height: "30%",
-          border: "1px solid rgba(255,255,255,0.06)",
+          border: "1px solid rgba(70,70,85,0.12)",
           borderTop: "none",
         }}
       />
 
-      {/* Silver corner accents */}
+      {/* Corner accents — darker metallic on silver base */}
       {/* Top-outer */}
       <div
         className="absolute pointer-events-none"
@@ -90,8 +72,8 @@ function DoorPanel({ side }: { side: "left" | "right" }) {
           [isLeft ? "left" : "right"]: "10px",
           width: "24px",
           height: "24px",
-          borderTop: "2px solid rgba(200,200,210,0.35)",
-          [isLeft ? "borderLeft" : "borderRight"]: "2px solid rgba(200,200,210,0.35)",
+          borderTop: "2px solid rgba(60,60,75,0.45)",
+          [isLeft ? "borderLeft" : "borderRight"]: "2px solid rgba(60,60,75,0.45)",
         }}
       />
       {/* Bottom-outer */}
@@ -102,18 +84,18 @@ function DoorPanel({ side }: { side: "left" | "right" }) {
           [isLeft ? "left" : "right"]: "10px",
           width: "24px",
           height: "24px",
-          borderBottom: "2px solid rgba(200,200,210,0.35)",
-          [isLeft ? "borderLeft" : "borderRight"]: "2px solid rgba(200,200,210,0.35)",
+          borderBottom: "2px solid rgba(60,60,75,0.45)",
+          [isLeft ? "borderLeft" : "borderRight"]: "2px solid rgba(60,60,75,0.45)",
         }}
       />
-      {/* Inner seam edge — thin silver strip on the center edge */}
+      {/* Inner seam edge */}
       <div
         className="absolute top-0 bottom-0 pointer-events-none"
         style={{
           [isLeft ? "right" : "left"]: 0,
           width: "2px",
           background:
-            "linear-gradient(to bottom, transparent 0%, rgba(180,180,190,0.4) 25%, rgba(220,220,230,0.5) 50%, rgba(180,180,190,0.4) 75%, transparent 100%)",
+            "linear-gradient(to bottom, transparent 0%, rgba(60,60,80,0.5) 25%, rgba(80,80,100,0.6) 50%, rgba(60,60,80,0.5) 75%, transparent 100%)",
         }}
       />
       {/* Subtle horizontal bar decorations */}
@@ -125,7 +107,7 @@ function DoorPanel({ side }: { side: "left" | "right" }) {
           right: "15%",
           height: "1px",
           background:
-            "linear-gradient(to right, transparent, rgba(255,255,255,0.12), transparent)",
+            "linear-gradient(to right, transparent, rgba(60,60,80,0.2), transparent)",
         }}
       />
       <div
@@ -136,7 +118,7 @@ function DoorPanel({ side }: { side: "left" | "right" }) {
           right: "15%",
           height: "1px",
           background:
-            "linear-gradient(to right, transparent, rgba(255,255,255,0.12), transparent)",
+            "linear-gradient(to right, transparent, rgba(60,60,80,0.2), transparent)",
         }}
       />
     </div>
@@ -144,11 +126,10 @@ function DoorPanel({ side }: { side: "left" | "right" }) {
 }
 
 /* ─────────────────────────────────────────────
-   Fragrance card (tiny display case card)
+   Fragrance card — dark card on silver bg
 ───────────────────────────────────────────── */
 function FragranceCard({
   name,
-  brand,
   imageUrl,
   index,
 }: {
@@ -164,9 +145,9 @@ function FragranceCard({
       transition={{ delay: 0.4 + index * 0.025, duration: 0.4, ease: "easeOut" }}
       className="group relative aspect-square rounded-md overflow-hidden cursor-pointer"
       style={{
-        background:
-          "linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%)",
-        border: "1px solid rgba(255,255,255,0.08)",
+        background: "rgba(255,255,255,0.55)",
+        border: "1px solid rgba(0,0,0,0.08)",
+        boxShadow: "0 1px 3px rgba(0,0,0,0.07)",
       }}
       whileHover={{ scale: 1.05, transition: { duration: 0.15 } }}
     >
@@ -181,21 +162,20 @@ function FragranceCard({
           <div
             className="w-6 h-6 rounded-full flex items-center justify-center"
             style={{
-              background:
-                "linear-gradient(135deg, rgba(139,92,246,0.4) 0%, rgba(109,40,217,0.2) 100%)",
-              border: "1px solid rgba(139,92,246,0.3)",
+              background: "linear-gradient(135deg, rgba(109,40,217,0.18) 0%, rgba(139,92,246,0.1) 100%)",
+              border: "1px solid rgba(109,40,217,0.2)",
             }}
           >
             <span
               className="text-[10px] font-bold"
-              style={{ color: "rgba(196,162,255,0.9)" }}
+              style={{ color: "rgba(109,40,217,0.8)" }}
             >
               {name[0]?.toUpperCase()}
             </span>
           </div>
           <p
             className="text-[7px] text-center leading-tight line-clamp-2 px-0.5"
-            style={{ color: "rgba(255,255,255,0.35)" }}
+            style={{ color: "rgba(30,30,50,0.5)" }}
           >
             {name}
           </p>
@@ -203,10 +183,9 @@ function FragranceCard({
       )}
       {/* Hover glow */}
       <div
-        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
+        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none rounded-md"
         style={{
-          background:
-            "radial-gradient(ellipse at center, rgba(139,92,246,0.15) 0%, transparent 70%)",
+          background: "radial-gradient(ellipse at center, rgba(139,92,246,0.1) 0%, transparent 70%)",
         }}
       />
     </motion.div>
@@ -221,12 +200,12 @@ function WeatherWidget() {
     <div
       className="flex items-center gap-2 px-3 py-1.5 rounded-full"
       style={{
-        background: "rgba(255,255,255,0.05)",
-        border: "1px solid rgba(255,255,255,0.1)",
+        background: "rgba(0,0,0,0.05)",
+        border: "1px solid rgba(0,0,0,0.1)",
       }}
     >
-      <Cloud size={13} style={{ color: "rgba(255,255,255,0.4)" }} />
-      <span className="text-xs" style={{ color: "rgba(255,255,255,0.35)" }}>
+      <Cloud size={13} style={{ color: "rgba(30,30,50,0.4)" }} />
+      <span className="text-xs" style={{ color: "rgba(30,30,50,0.45)" }}>
         Weather unavailable
       </span>
     </div>
@@ -234,7 +213,7 @@ function WeatherWidget() {
 }
 
 /* ─────────────────────────────────────────────
-   Pathway card
+   Pathway card — adapted for silver bg
 ───────────────────────────────────────────── */
 function PathwayCard({
   href,
@@ -266,17 +245,17 @@ function PathwayCard({
         <div
           className="relative rounded-xl p-5 md:p-6 cursor-pointer transition-all duration-300 overflow-hidden h-full"
           style={{
-            background:
-              "linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%)",
-            border: "1px solid rgba(255,255,255,0.1)",
-            backdropFilter: "blur(12px)",
+            background: "rgba(255,255,255,0.6)",
+            border: "1px solid rgba(0,0,0,0.08)",
+            boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
+            backdropFilter: "blur(8px)",
           }}
         >
           {/* Hover glow overlay */}
           <div
             className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none rounded-xl"
             style={{
-              background: `radial-gradient(ellipse at top left, ${accent}18 0%, transparent 70%)`,
+              background: `radial-gradient(ellipse at top left, ${accent}15 0%, transparent 70%)`,
             }}
           />
           {/* Icon */}
@@ -284,7 +263,7 @@ function PathwayCard({
             className="w-10 h-10 rounded-lg flex items-center justify-center mb-4"
             style={{
               background: `${accent}18`,
-              border: `1px solid ${accent}30`,
+              border: `1px solid ${accent}35`,
             }}
           >
             <Icon size={18} style={{ color: accent }} />
@@ -292,13 +271,13 @@ function PathwayCard({
           {/* Content */}
           <h3
             className="font-serif text-lg font-semibold mb-1.5 leading-snug"
-            style={{ color: "rgba(255,255,255,0.92)" }}
+            style={{ color: "rgba(20,20,36,0.9)" }}
           >
             {title}
           </h3>
           <p
             className="text-sm leading-relaxed mb-5"
-            style={{ color: "rgba(255,255,255,0.45)" }}
+            style={{ color: "rgba(30,30,50,0.55)" }}
           >
             {description}
           </p>
@@ -308,9 +287,9 @@ function PathwayCard({
               <span
                 className="text-[10px] font-semibold tracking-widest uppercase px-2 py-0.5 rounded-full mr-1"
                 style={{
-                  background: "rgba(251,191,36,0.12)",
-                  border: "1px solid rgba(251,191,36,0.25)",
-                  color: "rgba(251,191,36,0.7)",
+                  background: "rgba(217,119,6,0.1)",
+                  border: "1px solid rgba(217,119,6,0.25)",
+                  color: "rgba(180,100,0,0.8)",
                 }}
               >
                 Coming Soon
@@ -332,7 +311,7 @@ function PathwayCard({
           <div
             className="absolute bottom-0 left-0 right-0 h-[1px] opacity-0 group-hover:opacity-100 transition-opacity duration-300"
             style={{
-              background: `linear-gradient(to right, transparent, ${accent}60, transparent)`,
+              background: `linear-gradient(to right, transparent, ${accent}50, transparent)`,
             }}
           />
         </div>
@@ -351,7 +330,6 @@ export default function WardrobeEntrance() {
   const [now, setNow] = useState(new Date())
   const { data: productsData } = useListProducts({})
 
-  // Live clock
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000)
     return () => clearInterval(id)
@@ -386,30 +364,20 @@ export default function WardrobeEntrance() {
   return (
     <div
       className="relative w-full overflow-hidden"
-      style={{ height: "100dvh", background: "#08080a" }}
+      style={{ height: "100dvh", background: "#c8c8d2" }}
     >
       {/* ═══════════════════════════════════════════
-          WARDROBE INTERIOR CONTENT (always rendered
-          behind the doors, scrollable once open)
+          WARDROBE INTERIOR — silver background
       ═══════════════════════════════════════════ */}
       <div
         className="absolute inset-0 overflow-y-auto"
         style={{
-          background:
-            "linear-gradient(180deg, #0c0b14 0%, #100d1e 30%, #0e0b1a 60%, #12101c 100%)",
+          background: "linear-gradient(180deg, #dcdce8 0%, #d4d4e0 40%, #d8d8e4 100%)",
           pointerEvents: phase === "open" ? "auto" : "none",
         }}
       >
-        {/* Star-field subtle texture */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 20% 10%, rgba(139,92,246,0.08) 0%, transparent 40%), radial-gradient(circle at 80% 60%, rgba(79,70,229,0.06) 0%, transparent 40%)",
-          }}
-        />
-
         <div className="relative min-h-full flex flex-col">
+
           {/* ── Fragrance Wall ── */}
           <motion.div
             className="px-4 md:px-8 pt-8 pb-4 max-w-5xl mx-auto w-full"
@@ -419,16 +387,14 @@ export default function WardrobeEntrance() {
           >
             <p
               className="text-center text-xs tracking-[0.35em] uppercase mb-5"
-              style={{ color: "rgba(255,255,255,0.2)" }}
+              style={{ color: "rgba(30,30,50,0.35)" }}
             >
               Your Fragrance Wardrobe
             </p>
             {fragrances.length > 0 ? (
               <div
                 className="grid gap-2"
-                style={{
-                  gridTemplateColumns: "repeat(auto-fill, minmax(72px, 1fr))",
-                }}
+                style={{ gridTemplateColumns: "repeat(auto-fill, minmax(72px, 1fr))" }}
               >
                 {fragrances.slice(0, 48).map(
                   (
@@ -460,13 +426,13 @@ export default function WardrobeEntrance() {
               >
                 <p
                   className="font-serif text-lg"
-                  style={{ color: "rgba(255,255,255,0.25)" }}
+                  style={{ color: "rgba(30,30,50,0.4)" }}
                 >
                   Your wardrobe awaits.
                 </p>
                 <p
                   className="text-sm mt-1"
-                  style={{ color: "rgba(255,255,255,0.15)" }}
+                  style={{ color: "rgba(30,30,50,0.3)" }}
                 >
                   Add your first fragrance to begin.
                 </p>
@@ -474,9 +440,9 @@ export default function WardrobeEntrance() {
                   <motion.button
                     className="mt-4 px-4 py-2 rounded-full text-sm"
                     style={{
-                      background: "rgba(139,92,246,0.15)",
-                      border: "1px solid rgba(139,92,246,0.3)",
-                      color: "rgba(196,162,255,0.8)",
+                      background: "rgba(109,40,217,0.1)",
+                      border: "1px solid rgba(109,40,217,0.2)",
+                      color: "rgba(109,40,217,0.8)",
                     }}
                     whileHover={{ scale: 1.03 }}
                   >
@@ -498,7 +464,7 @@ export default function WardrobeEntrance() {
               className="w-full h-[1px]"
               style={{
                 background:
-                  "linear-gradient(to right, transparent, rgba(139,92,246,0.25), rgba(255,255,255,0.08), rgba(139,92,246,0.25), transparent)",
+                  "linear-gradient(to right, transparent, rgba(109,40,217,0.2), rgba(0,0,0,0.08), rgba(109,40,217,0.2), transparent)",
               }}
             />
           </motion.div>
@@ -514,13 +480,13 @@ export default function WardrobeEntrance() {
             >
               <p
                 className="font-serif text-3xl md:text-4xl font-semibold mb-1"
-                style={{ color: "rgba(255,255,255,0.92)" }}
+                style={{ color: "rgba(15,15,30,0.9)" }}
               >
                 {greeting}, Vincent.
               </p>
               <p
                 className="font-serif text-lg md:text-xl mt-1"
-                style={{ color: "rgba(255,255,255,0.45)" }}
+                style={{ color: "rgba(30,30,50,0.55)" }}
               >
                 Welcome to your fragrance wardrobe.
               </p>
@@ -530,30 +496,24 @@ export default function WardrobeEntrance() {
                 <div
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-full"
                   style={{
-                    background: "rgba(255,255,255,0.05)",
-                    border: "1px solid rgba(255,255,255,0.1)",
+                    background: "rgba(0,0,0,0.05)",
+                    border: "1px solid rgba(0,0,0,0.1)",
                   }}
                 >
-                  <Sun size={13} style={{ color: "rgba(251,191,36,0.7)" }} />
-                  <span
-                    className="text-xs"
-                    style={{ color: "rgba(255,255,255,0.55)" }}
-                  >
+                  <Sun size={13} style={{ color: "rgba(180,120,0,0.8)" }} />
+                  <span className="text-xs" style={{ color: "rgba(30,30,50,0.6)" }}>
                     {formattedDate}
                   </span>
                 </div>
                 <div
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-full"
                   style={{
-                    background: "rgba(255,255,255,0.05)",
-                    border: "1px solid rgba(255,255,255,0.1)",
+                    background: "rgba(0,0,0,0.05)",
+                    border: "1px solid rgba(0,0,0,0.1)",
                   }}
                 >
-                  <Clock size={13} style={{ color: "rgba(139,92,246,0.8)" }} />
-                  <span
-                    className="text-xs tabular-nums"
-                    style={{ color: "rgba(255,255,255,0.55)" }}
-                  >
+                  <Clock size={13} style={{ color: "rgba(109,40,217,0.7)" }} />
+                  <span className="text-xs tabular-nums" style={{ color: "rgba(30,30,50,0.6)" }}>
                     {formattedTime}
                   </span>
                 </div>
@@ -564,7 +524,7 @@ export default function WardrobeEntrance() {
             {/* How do you want to experience your scent today? */}
             <motion.p
               className="text-center text-sm tracking-[0.15em] uppercase mb-6"
-              style={{ color: "rgba(255,255,255,0.3)" }}
+              style={{ color: "rgba(30,30,50,0.38)" }}
               initial={{ opacity: 0 }}
               animate={{ opacity: phase === "open" ? 1 : 0 }}
               transition={{ delay: 0.75, duration: 0.5 }}
@@ -580,7 +540,7 @@ export default function WardrobeEntrance() {
                 title="Select a Fragrance"
                 description="Browse and choose from your personal collection."
                 cta="Explore My Collection"
-                accent="#a78bfa"
+                accent="#7c3aed"
                 delay={0.85}
               />
               <PathwayCard
@@ -589,7 +549,7 @@ export default function WardrobeEntrance() {
                 title="Layer Fragrances"
                 description="Craft your signature scent in the Layering Lab."
                 cta="Create a Layer"
-                accent="#67e8f9"
+                accent="#0891b2"
                 delay={0.95}
               />
               <PathwayCard
@@ -598,20 +558,19 @@ export default function WardrobeEntrance() {
                 title="Choose a Feeling"
                 description="Let your mood guide you to your perfect fragrance."
                 cta="How Do I Want To Feel?"
-                accent="#f9a8d4"
+                accent="#be185d"
                 delay={1.05}
                 placeholder
               />
             </div>
 
-            {/* Bottom padding */}
             <div className="h-12" />
           </div>
         </div>
       </div>
 
       {/* ═══════════════════════════════════════════
-          WARDROBE DOORS
+          WARDROBE DOORS — silver lacquer
       ═══════════════════════════════════════════ */}
       <AnimatePresence>
         {phase !== "open" && (
@@ -633,13 +592,8 @@ export default function WardrobeEntrance() {
                   transformOrigin: "left center",
                   transformStyle: "preserve-3d",
                 }}
-                animate={{
-                  rotateY: phase === "opening" ? -92 : 0,
-                }}
-                transition={{
-                  duration: 1.4,
-                  ease: [0.25, 0.1, 0.25, 1],
-                }}
+                animate={{ rotateY: phase === "opening" ? -92 : 0 }}
+                transition={{ duration: 1.4, ease: [0.25, 0.1, 0.25, 1] }}
                 onAnimationComplete={handleDoorAnimComplete}
               >
                 <DoorPanel side="left" />
@@ -652,13 +606,8 @@ export default function WardrobeEntrance() {
                   transformOrigin: "right center",
                   transformStyle: "preserve-3d",
                 }}
-                animate={{
-                  rotateY: phase === "opening" ? 92 : 0,
-                }}
-                transition={{
-                  duration: 1.4,
-                  ease: [0.25, 0.1, 0.25, 1],
-                }}
+                animate={{ rotateY: phase === "opening" ? 92 : 0 }}
+                transition={{ duration: 1.4, ease: [0.25, 0.1, 0.25, 1] }}
               >
                 <DoorPanel side="right" />
               </motion.div>
@@ -670,11 +619,11 @@ export default function WardrobeEntrance() {
               style={{
                 width: "2px",
                 background:
-                  "linear-gradient(to bottom, transparent 0%, rgba(200,200,215,0.45) 20%, rgba(220,220,235,0.55) 50%, rgba(200,200,215,0.45) 80%, transparent 100%)",
+                  "linear-gradient(to bottom, transparent 0%, rgba(60,60,80,0.55) 20%, rgba(80,80,100,0.65) 50%, rgba(60,60,80,0.55) 80%, transparent 100%)",
               }}
             />
 
-            {/* Purple "V" monogram — centered on the doors */}
+            {/* Purple "V" monogram */}
             <motion.div
               className="absolute inset-0 flex items-center justify-center pointer-events-none z-30"
               animate={{ opacity: phase === "opening" ? 0 : 1, scale: phase === "opening" ? 0.92 : 1 }}
@@ -685,30 +634,31 @@ export default function WardrobeEntrance() {
                   className="font-serif font-bold select-none leading-none"
                   style={{
                     fontSize: "clamp(96px, 18vw, 220px)",
-                    background:
-                      "linear-gradient(160deg, #c084fc 0%, #9333ea 50%, #6d28d9 100%)",
+                    background: "linear-gradient(160deg, #c084fc 0%, #9333ea 50%, #6d28d9 100%)",
                     WebkitBackgroundClip: "text",
                     WebkitTextFillColor: "transparent",
                     backgroundClip: "text",
                     filter:
-                      "drop-shadow(0 0 48px rgba(139,92,246,0.55)) drop-shadow(0 0 12px rgba(139,92,246,0.35))",
+                      "drop-shadow(0 0 32px rgba(139,92,246,0.4)) drop-shadow(0 0 8px rgba(139,92,246,0.25))",
                   }}
                 >
                   V
                 </span>
                 <p
                   className="font-serif tracking-[0.5em] uppercase text-sm"
-                  style={{ color: "rgba(255,255,255,0.22)" }}
+                  style={{ color: "rgba(40,40,60,0.4)" }}
                 >
                   Vincere
                 </p>
               </div>
             </motion.div>
 
-            {/* "Tap to open" prompt — pulsing */}
+            {/* "Tap to open" prompt */}
             <motion.div
               className="absolute bottom-10 left-0 right-0 flex flex-col items-center gap-2 pointer-events-none z-30"
-              animate={{ opacity: phase === "opening" ? 0 : [0.4, 0.8, 0.4] }}
+              animate={{
+                opacity: phase === "opening" ? 0 : [0.5, 0.9, 0.5],
+              }}
               transition={
                 phase === "opening"
                   ? { duration: 0.2 }
@@ -718,15 +668,15 @@ export default function WardrobeEntrance() {
               <div
                 className="w-8 h-8 rounded-full flex items-center justify-center"
                 style={{
-                  border: "1px solid rgba(255,255,255,0.15)",
-                  background: "rgba(255,255,255,0.04)",
+                  border: "1px solid rgba(40,40,60,0.2)",
+                  background: "rgba(40,40,60,0.06)",
                 }}
               >
-                <Wind size={14} style={{ color: "rgba(255,255,255,0.4)" }} />
+                <Wind size={14} style={{ color: "rgba(40,40,60,0.45)" }} />
               </div>
               <p
                 className="text-xs tracking-[0.3em] uppercase"
-                style={{ color: "rgba(255,255,255,0.25)" }}
+                style={{ color: "rgba(40,40,60,0.35)" }}
               >
                 tap to open
               </p>
