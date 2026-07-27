@@ -1,13 +1,13 @@
 import React from "react"
 import { Link, useLocation } from "wouter"
-import { Beaker, Layers, List, PlusCircle, Sparkles, Wand2 } from "lucide-react"
+import { Beaker, Layers, List, PlusCircle, Sparkles, Wand2, LayoutDashboard } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation()
 
   const navItems = [
-    { href: "/", label: "Dashboard", icon: Beaker },
+    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { href: "/wear-today", label: "Wear Today", icon: Sparkles },
     { href: "/collection", label: "Collection", icon: List },
     { href: "/add", label: "Add Product", icon: PlusCircle },
@@ -20,6 +20,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       {/* Sidebar Navigation */}
       <aside className="w-full md:w-64 flex-shrink-0 bg-card border-r border-border md:min-h-[100dvh] flex flex-col relative z-10">
         <div className="p-6 md:p-8 flex-shrink-0">
+          {/* Brand logo — links back to wardrobe entrance */}
           <Link href="/" className="flex items-center gap-3 no-underline">
             <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground shadow-sm">
               <Beaker size={18} strokeWidth={2.5} />
@@ -32,7 +33,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         
         <nav className="flex-1 px-4 md:px-6 flex md:flex-col gap-2 overflow-x-auto md:overflow-visible pb-4 md:pb-0 hide-scrollbar">
           {navItems.map((item) => {
-            const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href))
+            const isActive =
+              location === item.href ||
+              (item.href !== "/dashboard" && location.startsWith(item.href))
             return (
               <Link key={item.href} href={item.href}>
                 <div

@@ -1,0 +1,141 @@
+Vincere UX Transformation — Phase 1: Fragrance Wardrobe Entrance Experience
+
+We are redesigning the opening experience of Vincere.
+
+Important:
+- Do NOT remove or modify the existing fragrance database.
+- Do NOT delete existing collection functionality.
+- Do NOT rebuild the app architecture.
+- This is a front-end experience redesign that should connect to the existing collection data.
+
+The goal:
+Transform Vincere from a fragrance inventory application into an immersive fragrance wardrobe experience.
+
+The first screen should feel like opening a luxury fragrance wardrobe.
+
+Design concept:
+
+Create a full-screen opening experience featuring:
+
+- A glossy black luxury wardrobe with two closed doors.
+- Doors should have premium materials:
+  - Deep black lacquer finish.
+  - Subtle reflections.
+  - Elegant silver metallic trim.
+  - High-end luxury aesthetic.
+- Centered on the doors should be a purple "V" representing Vincere.
+- The design should feel:
+  - Sophisticated.
+  - Modern.
+  - Premium.
+  - Masculine but inclusive.
+  - Similar to opening a luxury watch case or designer wardrobe.
+
+Animation:
+
+When the user interacts:
+- The wardrobe doors should smoothly open.
+- Create a reveal animation.
+- Behind the doors should be the user's fragrance wardrobe.
+
+After opening:
+
+Display a beautiful fragrance collection wall/grid.
+
+Each fragrance should appear as:
+- A small visual card.
+- Bottle image if available.
+- Otherwise use an elegant placeholder.
+- Arrange the collection like a luxury display.
+
+The feeling should be:
+"I am entering my personal scent wardrobe."
+
+After the reveal, display a personalized greeting.
+
+Example:
+
+"Good morning, Vincent."
+
+"Welcome to your fragrance wardrobe."
+
+Display:
+- Current date.
+- Current time.
+- Current temperature/weather if already available.
+- If weather integration is not currently available, create a placeholder component for future integration.
+
+Then ask:
+
+"How do you want to experience your scent today?"
+
+Create three primary pathways:
+
+OPTION 1:
+Select a fragrance
+
+Purpose:
+Browse and choose from your collection.
+
+Button:
+"Explore My Collection"
+
+Flow:
+Connect to existing fragrance collection browsing.
+
+OPTION 2:
+Layer fragrances
+
+Purpose:
+Enter the Layering Lab.
+
+Button:
+"Create a Layer"
+
+Flow:
+Connect to existing AI Layering Studio functionality.
+
+OPTION 3:
+Choose a feeling
+
+Purpose:
+Mood-based fragrance recommendation.
+
+Button:
+"How Do I Want To Feel?"
+
+Create a placeholder flow for future development.
+
+Possible moods:
+- Confident
+- Sexy
+- Fresh
+- Professional
+- Relaxed
+- Luxurious
+- Mysterious
+- Bold
+
+This feature will eventually recommend fragrances based on desired identity and projection.
+
+Design requirements:
+
+Maintain:
+- Existing database.
+- Existing fragrance information.
+- Existing navigation functionality.
+
+Prioritize:
+- Premium visual experience.
+- Mobile responsiveness.
+- Smooth animations.
+- Luxury branding.
+
+The goal is for users to feel:
+
+"I am not opening an inventory app."
+
+"I am entering my personal fragrance wardrobe."
+
+Complete only this first experience.
+Do not begin building the future recommendation engine yet.

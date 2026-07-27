@@ -7,6 +7,8 @@ import AddProduct from "./pages/AddProduct"
 import Layering from "./pages/Layering"
 import AILayeringStudio from "./pages/AILayeringStudio"
 import WearToday from "./pages/WearToday"
+import WardrobeEntrance from "./pages/WardrobeEntrance"
+import MoodSelector from "./pages/MoodSelector"
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Toaster } from '@/components/ui/toaster'
@@ -16,20 +18,33 @@ import { Route, Switch, Router as WouterRouter } from 'wouter'
 
 const queryClient = new QueryClient()
 
-function Router() {
+/** Routes that live inside the AppLayout sidebar shell */
+function AppRoutes() {
   return (
     <AppLayout>
       <Switch>
-        <Route path="/" component={Dashboard} />
+        <Route path="/dashboard" component={Dashboard} />
         <Route path="/collection" component={Collection} />
         <Route path="/collection/:id" component={ProductDetail} />
         <Route path="/add" component={AddProduct} />
         <Route path="/layering" component={Layering} />
         <Route path="/ai-layering-studio" component={AILayeringStudio} />
         <Route path="/wear-today" component={WearToday} />
+        <Route path="/mood" component={MoodSelector} />
         <Route component={NotFound} />
       </Switch>
     </AppLayout>
+  )
+}
+
+function Router() {
+  return (
+    <Switch>
+      {/* Full-screen entrance — no sidebar */}
+      <Route path="/" component={WardrobeEntrance} />
+      {/* All other routes use the standard AppLayout */}
+      <Route component={AppRoutes} />
+    </Switch>
   )
 }
 
