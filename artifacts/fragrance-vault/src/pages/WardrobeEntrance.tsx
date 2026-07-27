@@ -88,16 +88,6 @@ function DoorPanel({ side }: { side: "left" | "right" }) {
           [isLeft ? "borderLeft" : "borderRight"]: "2px solid rgba(60,60,75,0.45)",
         }}
       />
-      {/* Inner seam edge */}
-      <div
-        className="absolute top-0 bottom-0 pointer-events-none"
-        style={{
-          [isLeft ? "right" : "left"]: 0,
-          width: "2px",
-          background:
-            "linear-gradient(to bottom, transparent 0%, rgba(60,60,80,0.5) 25%, rgba(80,80,100,0.6) 50%, rgba(60,60,80,0.5) 75%, transparent 100%)",
-        }}
-      />
       {/* Subtle horizontal bar decorations */}
       <div
         className="absolute pointer-events-none"
@@ -613,15 +603,6 @@ export default function WardrobeEntrance() {
               </motion.div>
             </div>
 
-            {/* Center seam */}
-            <div
-              className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 pointer-events-none z-30"
-              style={{
-                width: "2px",
-                background:
-                  "linear-gradient(to bottom, transparent 0%, rgba(60,60,80,0.55) 20%, rgba(80,80,100,0.65) 50%, rgba(60,60,80,0.55) 80%, transparent 100%)",
-              }}
-            />
 
             {/* Purple "V" monogram */}
             <motion.div
@@ -646,7 +627,7 @@ export default function WardrobeEntrance() {
                 </span>
                 <p
                   className="font-serif tracking-[0.5em] uppercase text-sm"
-                  style={{ color: "rgba(40,40,60,0.4)" }}
+                  style={{ color: "rgba(147,51,234,0.65)" }}
                 >
                   Vincere
                 </p>
@@ -668,15 +649,15 @@ export default function WardrobeEntrance() {
               <div
                 className="w-8 h-8 rounded-full flex items-center justify-center"
                 style={{
-                  border: "1px solid rgba(40,40,60,0.2)",
-                  background: "rgba(40,40,60,0.06)",
+                  border: "1px solid rgba(147,51,234,0.25)",
+                  background: "rgba(147,51,234,0.07)",
                 }}
               >
-                <Wind size={14} style={{ color: "rgba(40,40,60,0.45)" }} />
+                <Wind size={14} style={{ color: "rgba(147,51,234,0.6)" }} />
               </div>
               <p
                 className="text-xs tracking-[0.3em] uppercase"
-                style={{ color: "rgba(40,40,60,0.35)" }}
+                style={{ color: "rgba(147,51,234,0.55)" }}
               >
                 tap to open
               </p>
