@@ -626,8 +626,8 @@ export default function WardrobeEntrance() {
                   V
                 </span>
                 <p
-                  className="font-serif tracking-[0.5em] uppercase text-sm"
-                  style={{ color: "rgba(147,51,234,0.65)" }}
+                  className="font-serif tracking-[0.5em] uppercase text-sm font-bold"
+                  style={{ color: "rgba(147,51,234,0.75)" }}
                 >
                   Vincere
                 </p>
