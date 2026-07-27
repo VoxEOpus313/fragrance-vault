@@ -165,7 +165,7 @@ function FragranceCard({
           </div>
           <p
             className="text-[7px] text-center leading-tight line-clamp-2 px-0.5"
-            style={{ color: "rgba(30,30,50,0.5)" }}
+            style={{ color: "rgba(147,51,234,0.55)" }}
           >
             {name}
           </p>
@@ -194,8 +194,8 @@ function WeatherWidget() {
         border: "1px solid rgba(0,0,0,0.1)",
       }}
     >
-      <Cloud size={13} style={{ color: "rgba(30,30,50,0.4)" }} />
-      <span className="text-xs" style={{ color: "rgba(30,30,50,0.45)" }}>
+      <Cloud size={13} style={{ color: "rgba(147,51,234,0.55)" }} />
+      <span className="text-xs" style={{ color: "rgba(147,51,234,0.55)" }}>
         Weather unavailable
       </span>
     </div>
@@ -267,7 +267,7 @@ function PathwayCard({
           </h3>
           <p
             className="text-sm leading-relaxed mb-5"
-            style={{ color: "rgba(30,30,50,0.55)" }}
+            style={{ color: "rgba(147,51,234,0.6)" }}
           >
             {description}
           </p>
@@ -275,26 +275,32 @@ function PathwayCard({
           <div className="flex items-center gap-2">
             {placeholder && (
               <span
-                className="text-[10px] font-semibold tracking-widest uppercase px-2 py-0.5 rounded-full mr-1"
+                className="text-[10px] font-semibold tracking-widest uppercase px-2 py-0.5 rounded-full mr-1 inline-block"
                 style={{
-                  background: "rgba(217,119,6,0.1)",
-                  border: "1px solid rgba(217,119,6,0.25)",
-                  color: "rgba(180,100,0,0.8)",
+                  background: "rgba(212,160,23,0.12)",
+                  border: "1px solid rgba(212,160,23,0.38)",
                 }}
               >
-                Coming Soon
+                <span style={{
+                  background: "linear-gradient(135deg, #b8860b 0%, #ffd700 45%, #ffe87a 60%, #c89800 100%)",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                  backgroundClip: "text",
+                }}>
+                  Coming Soon
+                </span>
               </span>
             )}
             <span
               className="text-sm font-medium group-hover:translate-x-1 transition-transform duration-200"
-              style={{ color: accent }}
+              style={{ color: "rgba(147,51,234,0.85)" }}
             >
               {cta}
             </span>
             <ChevronRight
               size={14}
               className="group-hover:translate-x-1 transition-transform duration-200"
-              style={{ color: accent }}
+              style={{ color: "rgba(147,51,234,0.85)" }}
             />
           </div>
           {/* Bottom border accent */}
@@ -377,7 +383,7 @@ export default function WardrobeEntrance() {
           >
             <p
               className="text-center text-xs tracking-[0.35em] uppercase mb-5"
-              style={{ color: "rgba(30,30,50,0.35)" }}
+              style={{ color: "rgba(147,51,234,0.5)" }}
             >
               Your Fragrance Wardrobe
             </p>
@@ -416,13 +422,13 @@ export default function WardrobeEntrance() {
               >
                 <p
                   className="font-serif text-lg"
-                  style={{ color: "rgba(30,30,50,0.4)" }}
+                  style={{ color: "rgba(147,51,234,0.55)" }}
                 >
                   Your wardrobe awaits.
                 </p>
                 <p
                   className="text-sm mt-1"
-                  style={{ color: "rgba(30,30,50,0.3)" }}
+                  style={{ color: "rgba(147,51,234,0.45)" }}
                 >
                   Add your first fragrance to begin.
                 </p>
@@ -476,7 +482,7 @@ export default function WardrobeEntrance() {
               </p>
               <p
                 className="font-serif text-lg md:text-xl mt-1"
-                style={{ color: "rgba(30,30,50,0.55)" }}
+                style={{ color: "rgba(147,51,234,0.65)" }}
               >
                 Welcome to your fragrance wardrobe.
               </p>
@@ -490,8 +496,8 @@ export default function WardrobeEntrance() {
                     border: "1px solid rgba(0,0,0,0.1)",
                   }}
                 >
-                  <Sun size={13} style={{ color: "rgba(180,120,0,0.8)" }} />
-                  <span className="text-xs" style={{ color: "rgba(30,30,50,0.6)" }}>
+                  <Sun size={13} style={{ color: "rgba(147,51,234,0.65)" }} />
+                  <span className="text-xs" style={{ color: "rgba(147,51,234,0.65)" }}>
                     {formattedDate}
                   </span>
                 </div>
@@ -503,7 +509,7 @@ export default function WardrobeEntrance() {
                   }}
                 >
                   <Clock size={13} style={{ color: "rgba(109,40,217,0.7)" }} />
-                  <span className="text-xs tabular-nums" style={{ color: "rgba(30,30,50,0.6)" }}>
+                  <span className="text-xs tabular-nums" style={{ color: "rgba(147,51,234,0.65)" }}>
                     {formattedTime}
                   </span>
                 </div>
@@ -514,7 +520,7 @@ export default function WardrobeEntrance() {
             {/* How do you want to experience your scent today? */}
             <motion.p
               className="text-center text-sm tracking-[0.15em] uppercase mb-6"
-              style={{ color: "rgba(30,30,50,0.38)" }}
+              style={{ color: "rgba(147,51,234,0.55)" }}
               initial={{ opacity: 0 }}
               animate={{ opacity: phase === "open" ? 1 : 0 }}
               transition={{ delay: 0.75, duration: 0.5 }}
