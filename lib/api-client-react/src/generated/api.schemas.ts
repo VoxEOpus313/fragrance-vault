@@ -514,6 +514,29 @@ export interface WearLogUpdate {
   inJournal?: boolean;
 }
 
+export interface FragranceLookupInput {
+  name: string;
+  brand?: string;
+}
+
+export type FragranceLookupResultConfidence = typeof FragranceLookupResultConfidence[keyof typeof FragranceLookupResultConfidence];
+
+
+export const FragranceLookupResultConfidence = {
+  found: 'found',
+  approximate: 'approximate',
+  unknown: 'unknown',
+} as const;
+
+export interface FragranceLookupResult {
+  notes: string[];
+  topNotes: string[];
+  midNotes: string[];
+  baseNotes: string[];
+  suggestedIntensity?: string;
+  confidence: FragranceLookupResultConfidence;
+}
+
 export type ListProductsParams = {
 category?: ProductCategory;
 search?: string;

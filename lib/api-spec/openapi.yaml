@@ -18,6 +18,8 @@ tags:
     description: Summary and suggestion endpoints
   - name: wear-today
     description: Context-aware "what should I wear today" recommendation flow
+  - name: fragrance-lookup
+    description: AI-powered fragrance note lookup
 paths:
   /healthz:
     get:
@@ -409,6 +411,25 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+
+  /fragrance-lookup:
+    post:
+      operationId: lookupFragranceNotes
+      tags: [fragrance-lookup]
+      summary: AI lookup of fragrance notes by name and brand
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FragranceLookupInput"
+      responses:
+        "200":
+          description: Fragrance notes found or approximated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FragranceLookupResult"
 
   /dashboard/summary:
     get:
@@ -1044,3 +1065,44 @@ components:
       required:
         - category
         - count
+
+    FragranceLookupInput:
+      type: object
+      properties:
+        name:
+          type: string
+        brand:
+          type: string
+      required:
+        - name
+
+    FragranceLookupResult:
+      type: object
+      properties:
+        notes:
+          type: array
+          items:
+            type: string
+        topNotes:
+          type: array
+          items:
+            type: string
+        midNotes:
+          type: array
+          items:
+            type: string
+        baseNotes:
+          type: array
+          items:
+            type: string
+        suggestedIntensity:
+          type: string
+        confidence:
+          type: string
+          enum: [found, approximate, unknown]
+      required:
+        - notes
+        - topNotes
+        - midNotes
+        - baseNotes
+        - confidence

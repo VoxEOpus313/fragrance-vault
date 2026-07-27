@@ -554,6 +554,24 @@ export const UpdateWearLogResponse = zod.object({
 
 
 /**
+ * @summary AI lookup of fragrance notes by name and brand
+ */
+export const LookupFragranceNotesBody = zod.object({
+  "name": zod.string(),
+  "brand": zod.string().optional()
+})
+
+export const LookupFragranceNotesResponse = zod.object({
+  "notes": zod.array(zod.string()),
+  "topNotes": zod.array(zod.string()),
+  "midNotes": zod.array(zod.string()),
+  "baseNotes": zod.array(zod.string()),
+  "suggestedIntensity": zod.string().optional(),
+  "confidence": zod.enum(['found', 'approximate', 'unknown'])
+})
+
+
+/**
  * @summary Get inventory summary stats
  */
 export const getDashboardSummaryResponseLowStockProductsItemAmountRemainingPercentMin = 0;

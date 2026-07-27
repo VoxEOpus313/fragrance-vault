@@ -26,6 +26,8 @@ import type {
   ComboUpdate,
   DashboardSummary,
   ErrorResponse,
+  FragranceLookupInput,
+  FragranceLookupResult,
   HealthStatus,
   LayeringAnalysis,
   LayeringAnalysisInput,
@@ -1325,6 +1327,77 @@ export const useUpdateWearLog = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getUpdateWearLogMutationOptions(options));
+    }
+
+export const getLookupFragranceNotesUrl = () => {
+
+
+
+
+  return `/api/fragrance-lookup`
+}
+
+/**
+ * @summary AI lookup of fragrance notes by name and brand
+ */
+export const lookupFragranceNotes = async (fragranceLookupInput: FragranceLookupInput, options?: RequestInit): Promise<FragranceLookupResult> => {
+
+  return customFetch<FragranceLookupResult>(getLookupFragranceNotesUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(fragranceLookupInput)
+  }
+);}
+
+
+
+
+
+export const getLookupFragranceNotesMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lookupFragranceNotes>>, TError,{data: BodyType<FragranceLookupInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof lookupFragranceNotes>>, TError,{data: BodyType<FragranceLookupInput>}, TContext> => {
+
+const mutationKey = ['lookupFragranceNotes'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof lookupFragranceNotes>>, {data: BodyType<FragranceLookupInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  lookupFragranceNotes(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LookupFragranceNotesMutationResult = NonNullable<Awaited<ReturnType<typeof lookupFragranceNotes>>>
+    export type LookupFragranceNotesMutationBody = BodyType<FragranceLookupInput>
+    export type LookupFragranceNotesMutationError = ErrorType<unknown>
+
+    /**
+ * @summary AI lookup of fragrance notes by name and brand
+ */
+export const useLookupFragranceNotes = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lookupFragranceNotes>>, TError,{data: BodyType<FragranceLookupInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof lookupFragranceNotes>>,
+        TError,
+        {data: BodyType<FragranceLookupInput>},
+        TContext
+      > => {
+      return useMutation(getLookupFragranceNotesMutationOptions(options));
     }
 
 export const getGetDashboardSummaryUrl = () => {
