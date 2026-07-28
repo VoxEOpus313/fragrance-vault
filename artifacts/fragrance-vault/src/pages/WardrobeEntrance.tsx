@@ -194,8 +194,8 @@ function WeatherWidget() {
         border: "1px solid rgba(0,0,0,0.1)",
       }}
     >
-      <Cloud size={13} style={{ color: "rgba(147,51,234,0.55)" }} />
-      <span className="text-xs" style={{ color: "rgba(147,51,234,0.55)" }}>
+      <Cloud size={13} style={{ color: "rgba(0,0,0,0.55)" }} />
+      <span className="text-xs" style={{ color: "rgba(0,0,0,0.75)" }}>
         Weather unavailable
       </span>
     </div>
@@ -496,8 +496,8 @@ export default function WardrobeEntrance() {
                     border: "1px solid rgba(0,0,0,0.1)",
                   }}
                 >
-                  <Sun size={13} style={{ color: "rgba(147,51,234,0.65)" }} />
-                  <span className="text-xs" style={{ color: "rgba(147,51,234,0.65)" }}>
+                  <Sun size={13} style={{ color: "rgba(0,0,0,0.55)" }} />
+                  <span className="text-xs" style={{ color: "rgba(0,0,0,0.75)" }}>
                     {formattedDate}
                   </span>
                 </div>
@@ -508,8 +508,8 @@ export default function WardrobeEntrance() {
                     border: "1px solid rgba(0,0,0,0.1)",
                   }}
                 >
-                  <Clock size={13} style={{ color: "rgba(109,40,217,0.7)" }} />
-                  <span className="text-xs tabular-nums" style={{ color: "rgba(147,51,234,0.65)" }}>
+                  <Clock size={13} style={{ color: "rgba(0,0,0,0.55)" }} />
+                  <span className="text-xs tabular-nums" style={{ color: "rgba(0,0,0,0.75)" }}>
                     {formattedTime}
                   </span>
                 </div>
@@ -545,7 +545,7 @@ export default function WardrobeEntrance() {
                 title="Layer Fragrances"
                 description="Craft your signature scent in the Layering Lab."
                 cta="Create a Layer"
-                accent="#0891b2"
+                accent="#7c3aed"
                 delay={0.95}
               />
               <PathwayCard
@@ -554,7 +554,7 @@ export default function WardrobeEntrance() {
                 title="Choose a Feeling"
                 description="Let your mood guide you to your perfect fragrance."
                 cta="How Do I Want To Feel?"
-                accent="#be185d"
+                accent="#7c3aed"
                 delay={1.05}
                 placeholder
               />
@@ -636,6 +636,12 @@ export default function WardrobeEntrance() {
                   style={{ color: "rgba(147,51,234,0.75)" }}
                 >
                   Vincere
+                </p>
+                <p
+                  className="text-xs tracking-[0.25em] uppercase"
+                  style={{ color: "rgba(147,51,234,0.55)" }}
+                >
+                  Your Fragrance Wardrobe
                 </p>
               </div>
             </motion.div>
