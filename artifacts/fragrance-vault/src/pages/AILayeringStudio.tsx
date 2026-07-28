@@ -312,7 +312,10 @@ export default function AILayeringStudio() {
   const beardProduct = getProduct(beardId)
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500 pb-12">
+    <div
+      className="space-y-8 animate-in fade-in duration-500 pb-12"
+      style={{ "--card": "240 7% 32%", "--card-foreground": "270 60% 80%", "--border": "270 30% 50% / 0.25" } as React.CSSProperties}
+    >
       <header className="space-y-2 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
         <div>
           <h1 className="text-4xl md:text-5xl font-serif text-foreground tracking-tight flex items-center gap-3">
