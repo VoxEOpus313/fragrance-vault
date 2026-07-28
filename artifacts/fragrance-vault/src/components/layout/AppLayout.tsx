@@ -56,7 +56,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 w-full overflow-y-auto relative z-0 hide-scrollbar">
+      <main
+        className="flex-1 w-full overflow-y-auto relative z-0 hide-scrollbar transition-colors duration-300"
+        style={location.startsWith("/collection") ? { background: "#4c4c58" } : undefined}
+      >
         <div className="max-w-6xl mx-auto p-6 md:p-10 lg:p-12 min-h-full">
           {children}
         </div>
