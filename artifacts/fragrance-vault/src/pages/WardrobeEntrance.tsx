@@ -545,7 +545,7 @@ export default function WardrobeEntrance() {
                 description="Browse and choose from your personal collection."
                 cta="Explore My Collection"
                 accent="#a78bfa"
-                bg="#2e2e35"
+                bg="#4c4c58"
                 dark
                 delay={0.85}
               />
