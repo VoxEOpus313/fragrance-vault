@@ -212,6 +212,8 @@ function PathwayCard({
   description,
   cta,
   accent,
+  bg,
+  dark,
   delay,
   placeholder,
 }: {
@@ -221,9 +223,16 @@ function PathwayCard({
   description: string
   cta: string
   accent: string
+  bg: string
+  dark?: boolean
   delay: number
   placeholder?: boolean
 }) {
+  const titleColor  = dark ? "rgba(255,255,255,0.92)" : "rgba(20,20,36,0.9)"
+  const descColor   = dark ? "rgba(255,255,255,0.55)" : "rgba(80,60,120,0.65)"
+  const ctaColor    = dark ? "rgba(255,255,255,0.8)"  : "rgba(147,51,234,0.85)"
+  const borderColor = dark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)"
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 24 }}
@@ -235,25 +244,24 @@ function PathwayCard({
         <div
           className="relative rounded-xl p-5 md:p-6 cursor-pointer transition-all duration-300 overflow-hidden h-full"
           style={{
-            background: "rgba(255,255,255,0.6)",
-            border: "1px solid rgba(0,0,0,0.08)",
-            boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
-            backdropFilter: "blur(8px)",
+            background: bg,
+            border: `1px solid ${borderColor}`,
+            boxShadow: "0 2px 12px rgba(0,0,0,0.08)",
           }}
         >
           {/* Hover glow overlay */}
           <div
             className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none rounded-xl"
             style={{
-              background: `radial-gradient(ellipse at top left, ${accent}15 0%, transparent 70%)`,
+              background: `radial-gradient(ellipse at top left, ${accent}20 0%, transparent 70%)`,
             }}
           />
           {/* Icon */}
           <div
             className="w-10 h-10 rounded-lg flex items-center justify-center mb-4"
             style={{
-              background: `${accent}18`,
-              border: `1px solid ${accent}35`,
+              background: `${accent}22`,
+              border: `1px solid ${accent}40`,
             }}
           >
             <Icon size={18} style={{ color: accent }} />
@@ -261,13 +269,13 @@ function PathwayCard({
           {/* Content */}
           <h3
             className="font-serif text-lg font-semibold mb-1.5 leading-snug"
-            style={{ color: "rgba(20,20,36,0.9)" }}
+            style={{ color: titleColor }}
           >
             {title}
           </h3>
           <p
             className="text-sm leading-relaxed mb-5"
-            style={{ color: "rgba(147,51,234,0.6)" }}
+            style={{ color: descColor }}
           >
             {description}
           </p>
@@ -293,21 +301,21 @@ function PathwayCard({
             )}
             <span
               className="text-sm font-medium group-hover:translate-x-1 transition-transform duration-200"
-              style={{ color: "rgba(147,51,234,0.85)" }}
+              style={{ color: ctaColor }}
             >
               {cta}
             </span>
             <ChevronRight
               size={14}
               className="group-hover:translate-x-1 transition-transform duration-200"
-              style={{ color: "rgba(147,51,234,0.85)" }}
+              style={{ color: ctaColor }}
             />
           </div>
           {/* Bottom border accent */}
           <div
             className="absolute bottom-0 left-0 right-0 h-[1px] opacity-0 group-hover:opacity-100 transition-opacity duration-300"
             style={{
-              background: `linear-gradient(to right, transparent, ${accent}50, transparent)`,
+              background: `linear-gradient(to right, transparent, ${accent}60, transparent)`,
             }}
           />
         </div>
@@ -536,7 +544,9 @@ export default function WardrobeEntrance() {
                 title="Select a Fragrance"
                 description="Browse and choose from your personal collection."
                 cta="Explore My Collection"
-                accent="#7c3aed"
+                accent="#a78bfa"
+                bg="#2e2e35"
+                dark
                 delay={0.85}
               />
               <PathwayCard
@@ -546,6 +556,7 @@ export default function WardrobeEntrance() {
                 description="Craft your signature scent in the Layering Lab."
                 cta="Create a Layer"
                 accent="#7c3aed"
+                bg="#ede9fb"
                 delay={0.95}
               />
               <PathwayCard
@@ -555,6 +566,7 @@ export default function WardrobeEntrance() {
                 description="Let your mood guide you to your perfect fragrance."
                 cta="How Do I Want To Feel?"
                 accent="#7c3aed"
+                bg="#f8f7f4"
                 delay={1.05}
                 placeholder
               />
