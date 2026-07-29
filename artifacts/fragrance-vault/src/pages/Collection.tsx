@@ -267,12 +267,18 @@ function GroupCard({
           </div>
         )}
 
-        {/* Format chips — each links to its product detail */}
+        {/* Format chips — one per category, links to that product's detail */}
         <div
           className="pt-3 flex flex-wrap gap-2"
           style={{ borderTop: `1px solid ${PURPLE_FAINT}` }}
         >
-          {group.variants.map((v) => {
+          {/* Deduplicate by category — keep the first variant of each */}
+          {Array.from(
+            group.variants.reduce((map, v) => {
+              if (!map.has(v.category)) map.set(v.category, v)
+              return map
+            }, new Map<string, Product>()).values()
+          ).map((v) => {
             const isActive = activeCategory === v.category
             const isLow    = v.amountRemainingPercent <= 20
             return (
