@@ -314,7 +314,7 @@ export default function AILayeringStudio() {
   return (
     <div
       className="space-y-8 animate-in fade-in duration-500 pb-12"
-      style={{ "--card": "240 17% 89%", "--card-foreground": "270 60% 30%", "--border": "270 20% 65% / 0.4" } as React.CSSProperties}
+      style={{ "--card": "240 17% 89%", "--card-foreground": "270 60% 30%", "--border": "270 20% 65% / 0.4", "--primary": "263 85% 73%", "--primary-foreground": "0 0% 100%", "--ring": "263 85% 73%" } as React.CSSProperties}
     >
       <header className="space-y-2 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
         <div>
