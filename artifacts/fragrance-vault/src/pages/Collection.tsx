@@ -1,17 +1,58 @@
-import React, { useState } from "react"
+import React, { useState, useMemo } from "react"
 import { useListProducts, ProductCategory } from "@workspace/api-client-react"
 import { Link } from "wouter"
-import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Search, Plus, FilterX } from "lucide-react"
-import { formatCategory, formatVolume } from "@/lib/utils"
+import { formatCategory } from "@/lib/utils"
 
-const PURPLE       = "rgba(167,139,250,1)"
-const PURPLE_DIM   = "rgba(167,139,250,0.65)"
-const PURPLE_FAINT = "rgba(167,139,250,0.35)"
-const CARD_BG      = "#4c4c58"
-const CARD_BORDER  = "rgba(167,139,250,0.18)"
+const PURPLE            = "rgba(167,139,250,1)"
+const PURPLE_DIM        = "rgba(167,139,250,0.65)"
+const PURPLE_FAINT      = "rgba(167,139,250,0.35)"
+const CARD_BG           = "#4c4c58"
+const CARD_BORDER       = "rgba(167,139,250,0.18)"
 const CARD_BORDER_HOVER = "rgba(167,139,250,0.45)"
+
+// Category → short display label for the chip
+const CAT_LABEL: Record<string, string> = {
+  perfume:      "Perfume",
+  cologne:      "Cologne",
+  body_wash:    "Body Wash",
+  lotion:       "Lotion",
+  cream:        "Cream",
+  beard_oil:    "Beard Oil",
+  beard_butter: "Beard Butter",
+  beard_balm:   "Beard Balm",
+}
+
+type Product = {
+  id: number
+  name: string
+  brand: string
+  category: string
+  notes: string[]
+  amountRemainingPercent: number
+  intensity?: string | null
+}
+
+type Group = {
+  key: string
+  name: string
+  brand: string
+  notes: string[]
+  variants: Product[]
+}
+
+function groupProducts(products: Product[]): Group[] {
+  const map = new Map<string, Group>()
+  for (const p of products) {
+    const key = `${p.brand}|||${p.name}`
+    if (!map.has(key)) {
+      map.set(key, { key, name: p.name, brand: p.brand, notes: p.notes, variants: [] })
+    }
+    map.get(key)!.variants.push(p)
+  }
+  return Array.from(map.values())
+}
 
 export default function Collection() {
   const [search, setSearch]     = useState("")
@@ -22,6 +63,7 @@ export default function Collection() {
     category: category || undefined,
   })
 
+  const groups = useMemo(() => groupProducts((products ?? []) as Product[]), [products])
   const categories = Object.values(ProductCategory)
 
   return (
@@ -36,7 +78,7 @@ export default function Collection() {
             The Collection
           </h1>
           <p className="text-lg" style={{ color: PURPLE_DIM }}>
-            Browse your entire fragrance wardrobe.
+            {isLoading ? "Loading…" : `${groups.length} fragrance${groups.length !== 1 ? "s" : ""} in your wardrobe.`}
           </p>
         </div>
         <Link href="/add">
@@ -110,7 +152,7 @@ export default function Collection() {
             />
           ))}
         </div>
-      ) : products?.length === 0 ? (
+      ) : groups.length === 0 ? (
         <div
           className="flex flex-col items-center justify-center py-24 text-center rounded-lg border border-dashed"
           style={{ borderColor: PURPLE_FAINT, background: CARD_BG }}
@@ -150,106 +192,126 @@ export default function Collection() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {products?.map((product, i) => (
-            <Link key={product.id} href={`/collection/${product.id}`}>
-              <div
-                className="group relative rounded-xl overflow-hidden h-full flex flex-col cursor-pointer transition-all duration-300"
-                style={{
-                  background: CARD_BG,
-                  border: `1px solid ${CARD_BORDER}`,
-                  animationDelay: `${i * 50}ms`,
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.borderColor = CARD_BORDER_HOVER)}
-                onMouseLeave={(e) => (e.currentTarget.style.borderColor = CARD_BORDER)}
-              >
-                {/* Top accent bar on hover */}
-                <div
-                  className="absolute top-0 left-0 w-full h-[2px] opacity-0 group-hover:opacity-100 transition-opacity"
-                  style={{ background: `linear-gradient(to right, ${PURPLE}, transparent)` }}
-                />
-
-                <div className="p-6 flex flex-col h-full">
-                  {/* Category badge + low stock */}
-                  <div className="flex justify-between items-start mb-4">
-                    <span
-                      className="text-[10px] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-full"
-                      style={{
-                        background: "rgba(139,92,246,0.15)",
-                        border: `1px solid ${PURPLE_FAINT}`,
-                        color: PURPLE,
-                      }}
-                    >
-                      {formatCategory(product.category)}
-                    </span>
-                    {product.amountRemainingPercent <= 20 && (
-                      <span
-                        className="text-xs font-medium px-2 py-1 rounded-full"
-                        style={{
-                          background: "rgba(239,68,68,0.12)",
-                          color: "rgba(252,165,165,0.9)",
-                        }}
-                      >
-                        Low Stock
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Name + brand */}
-                  <div className="flex-1">
-                    <h3
-                      className="text-2xl font-serif leading-tight mb-1 transition-colors"
-                      style={{ color: PURPLE }}
-                    >
-                      {product.name}
-                    </h3>
-                    <p className="text-sm font-medium mb-4" style={{ color: PURPLE_DIM }}>
-                      {product.brand}
-                    </p>
-
-                    {/* Notes */}
-                    {product.notes && product.notes.length > 0 && (
-                      <div className="flex flex-wrap gap-1 mt-auto">
-                        {product.notes.slice(0, 3).map((note, idx) => (
-                          <span
-                            key={idx}
-                            className="text-xs px-2 py-0.5 rounded"
-                            style={{
-                              background: "rgba(139,92,246,0.1)",
-                              color: PURPLE_DIM,
-                            }}
-                          >
-                            {note}
-                          </span>
-                        ))}
-                        {product.notes.length > 3 && (
-                          <span
-                            className="text-xs px-2 py-0.5 rounded"
-                            style={{ background: "rgba(139,92,246,0.1)", color: PURPLE_DIM }}
-                          >
-                            +{product.notes.length - 3}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Footer */}
-                  <div
-                    className="mt-6 pt-4 flex items-center justify-between text-sm"
-                    style={{
-                      borderTop: `1px solid ${PURPLE_FAINT}`,
-                      color: PURPLE_DIM,
-                    }}
-                  >
-                    <span>{formatVolume(product.volumeMl)}</span>
-                    <span>{product.amountRemainingPercent}% left</span>
-                  </div>
-                </div>
-              </div>
-            </Link>
+          {groups.map((group, i) => (
+            <GroupCard key={group.key} group={group} index={i} activeCategory={category} />
           ))}
         </div>
       )}
+    </div>
+  )
+}
+
+function GroupCard({
+  group,
+  index,
+  activeCategory,
+}: {
+  group: Group
+  index: number
+  activeCategory: string
+}) {
+  return (
+    <div
+      className="group relative rounded-xl overflow-hidden flex flex-col transition-all duration-300"
+      style={{
+        background: CARD_BG,
+        border: `1px solid ${CARD_BORDER}`,
+        animationDelay: `${index * 40}ms`,
+      }}
+      onMouseEnter={(e) => (e.currentTarget.style.borderColor = CARD_BORDER_HOVER)}
+      onMouseLeave={(e) => (e.currentTarget.style.borderColor = CARD_BORDER)}
+    >
+      {/* Top accent bar on hover */}
+      <div
+        className="absolute top-0 left-0 w-full h-[2px] opacity-0 group-hover:opacity-100 transition-opacity"
+        style={{ background: `linear-gradient(to right, ${PURPLE}, transparent)` }}
+      />
+
+      <div className="p-6 flex flex-col gap-4">
+        {/* Name + brand */}
+        <div>
+          <h3
+            className="text-2xl font-serif leading-tight mb-0.5"
+            style={{ color: PURPLE }}
+          >
+            {group.name}
+          </h3>
+          <p className="text-sm font-medium" style={{ color: PURPLE_DIM }}>
+            {group.brand}
+          </p>
+        </div>
+
+        {/* Notes */}
+        {group.notes.length > 0 && (
+          <div className="flex flex-wrap gap-1">
+            {group.notes.slice(0, 4).map((note, idx) => (
+              <span
+                key={idx}
+                className="text-xs px-2 py-0.5 rounded"
+                style={{
+                  background: "rgba(139,92,246,0.1)",
+                  color: PURPLE_DIM,
+                }}
+              >
+                {note}
+              </span>
+            ))}
+            {group.notes.length > 4 && (
+              <span
+                className="text-xs px-2 py-0.5 rounded"
+                style={{ background: "rgba(139,92,246,0.1)", color: PURPLE_DIM }}
+              >
+                +{group.notes.length - 4}
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* Format chips — each links to its product detail */}
+        <div
+          className="pt-3 flex flex-wrap gap-2"
+          style={{ borderTop: `1px solid ${PURPLE_FAINT}` }}
+        >
+          {group.variants.map((v) => {
+            const isActive = activeCategory === v.category
+            const isLow    = v.amountRemainingPercent <= 20
+            return (
+              <Link key={v.id} href={`/collection/${v.id}`}>
+                <span
+                  className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full cursor-pointer transition-all duration-150"
+                  style={{
+                    background: isActive
+                      ? "rgba(139,92,246,0.3)"
+                      : "rgba(139,92,246,0.1)",
+                    border: `1px solid ${isActive ? PURPLE_DIM : PURPLE_FAINT}`,
+                    color: isActive ? PURPLE : PURPLE_DIM,
+                  }}
+                  onMouseEnter={(e) => {
+                    const el = e.currentTarget as HTMLElement
+                    el.style.background = "rgba(139,92,246,0.25)"
+                    el.style.borderColor = PURPLE_DIM
+                    el.style.color = PURPLE
+                  }}
+                  onMouseLeave={(e) => {
+                    const el = e.currentTarget as HTMLElement
+                    el.style.background = isActive ? "rgba(139,92,246,0.3)" : "rgba(139,92,246,0.1)"
+                    el.style.borderColor = isActive ? PURPLE_DIM : PURPLE_FAINT
+                    el.style.color = isActive ? PURPLE : PURPLE_DIM
+                  }}
+                >
+                  {CAT_LABEL[v.category] ?? formatCategory(v.category)}
+                  {isLow && (
+                    <span
+                      className="w-1.5 h-1.5 rounded-full inline-block"
+                      style={{ background: "rgba(252,165,165,0.9)" }}
+                    />
+                  )}
+                </span>
+              </Link>
+            )
+          })}
+        </div>
+      </div>
     </div>
   )
 }
