@@ -69,7 +69,11 @@ export default function Collection() {
   })
 
   const groups = useMemo(() => groupProducts((products ?? []) as Product[]), [products])
-  const categories = Object.values(ProductCategory)
+
+  const BEARD_CATS = new Set(["beard_oil", "beard_butter", "beard_balm"])
+  const categories = Object.values(ProductCategory).filter(
+    (cat) => urlGender === "female" ? !BEARD_CATS.has(cat) : true
+  )
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
