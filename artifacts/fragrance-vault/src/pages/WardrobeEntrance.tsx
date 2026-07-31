@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react"
+import React, { useState, useEffect, useMemo } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Link } from "wouter"
 import { Layers, Sparkles, Heart, Cloud, Wind, Sun, Clock, ChevronRight } from "lucide-react"
@@ -12,9 +12,47 @@ const PURPLE_GRAD = "linear-gradient(160deg, #c084fc 0%, #9333ea 50%, #6d28d9 10
 
 /* ─────────────────────────────────────────────
    Phase + gender types
+   closed → opening → inner → inner-expanding → inner-opening → open
 ───────────────────────────────────────────── */
-type Phase = "closed" | "opening" | "inner" | "inner-opening" | "open"
+type Phase = "closed" | "opening" | "inner" | "inner-expanding" | "inner-opening" | "open"
 type Gender = "male" | "female" | "unisex"
+
+/* ─────────────────────────────────────────────
+   Inner door config
+───────────────────────────────────────────── */
+const INNER_DOORS: {
+  gender: Gender; name: string; symbol: string; label: string
+  bg: string; decorColor: string; idx: number
+}[] = [
+  { gender: "male",   name: "Varón",        symbol: "♂", label: "male",   bg: "#4c4c58", decorColor: "rgba(255,255,255,0.12)", idx: 0 },
+  { gender: "female", name: "Viva la Diva", symbol: "♀", label: "female", bg: "#f8f7f4", decorColor: "rgba(0,0,0,0.08)",       idx: 1 },
+  { gender: "unisex", name: "Vers Vibes",   symbol: "⚥", label: "unisex", bg: "#ede9fb", decorColor: "rgba(109,40,217,0.15)",  idx: 2 },
+]
+
+/* ─────────────────────────────────────────────
+   13 sparkle stars for unisex explosion
+───────────────────────────────────────────── */
+// 4 project palette colors: light purple, main purple, deep purple, pink/fuchsia
+const PALETTE = ["#c084fc", "#a78bfa", "#7c3aed", "#e879f9"]
+const STAR_DEFS = [
+  { char: "✦", color: PALETTE[0], dist: 200, angleDeg: 0,     delay: 0.00, size: 32 },
+  { char: "✧", color: PALETTE[1], dist: 260, angleDeg: 27.7,  delay: 0.05, size: 24 },
+  { char: "✦", color: PALETTE[2], dist: 170, angleDeg: 55.4,  delay: 0.09, size: 36 },
+  { char: "✧", color: PALETTE[3], dist: 240, angleDeg: 83.1,  delay: 0.03, size: 22 },
+  { char: "✦", color: PALETTE[0], dist: 210, angleDeg: 110.8, delay: 0.07, size: 28 },
+  { char: "✧", color: PALETTE[1], dist: 280, angleDeg: 138.5, delay: 0.02, size: 26 },
+  { char: "✦", color: PALETTE[2], dist: 185, angleDeg: 166.2, delay: 0.08, size: 34 },
+  { char: "✧", color: PALETTE[3], dist: 250, angleDeg: 193.8, delay: 0.04, size: 22 },
+  { char: "✦", color: PALETTE[0], dist: 220, angleDeg: 221.5, delay: 0.10, size: 30 },
+  { char: "✧", color: PALETTE[1], dist: 270, angleDeg: 249.2, delay: 0.01, size: 24 },
+  { char: "✦", color: PALETTE[2], dist: 160, angleDeg: 276.9, delay: 0.06, size: 38 },
+  { char: "✧", color: PALETTE[3], dist: 230, angleDeg: 304.6, delay: 0.03, size: 26 },
+  { char: "✦", color: PALETTE[0], dist: 300, angleDeg: 332.3, delay: 0.07, size: 28 },
+].map((s) => ({
+  ...s,
+  tx: Math.cos((s.angleDeg * Math.PI) / 180) * s.dist,
+  ty: Math.sin((s.angleDeg * Math.PI) / 180) * s.dist,
+}))
 
 /* ─────────────────────────────────────────────
    Outer silver door panel
@@ -23,14 +61,7 @@ function SilverDoorPanel({ side }: { side: "left" | "right" }) {
   const isLeft = side === "left"
   return (
     <div className="absolute inset-0 overflow-hidden">
-      <div
-        className="absolute inset-0"
-        style={{
-          background: isLeft
-            ? "linear-gradient(135deg, #d4d4dc 0%, #c2c2cc 35%, #b6b6c0 65%, #acacb8 100%)"
-            : "linear-gradient(225deg, #d4d4dc 0%, #c2c2cc 35%, #b6b6c0 65%, #acacb8 100%)",
-        }}
-      />
+      <div className="absolute inset-0" style={{ background: isLeft ? "linear-gradient(135deg, #d4d4dc 0%, #c2c2cc 35%, #b6b6c0 65%, #acacb8 100%)" : "linear-gradient(225deg, #d4d4dc 0%, #c2c2cc 35%, #b6b6c0 65%, #acacb8 100%)" }} />
       <div className="absolute pointer-events-none" style={{ inset: "10px", border: "1px solid rgba(70,70,85,0.25)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.5)" }} />
       <div className="absolute pointer-events-none" style={{ inset: "28px", border: "1px solid rgba(70,70,85,0.18)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.4)" }} />
       <div className="absolute pointer-events-none" style={{ top: "28px", left: "28px", right: "28px", height: "35%", border: "1px solid rgba(70,70,85,0.12)", borderBottom: "none" }} />
@@ -44,7 +75,7 @@ function SilverDoorPanel({ side }: { side: "left" | "right" }) {
 }
 
 /* ─────────────────────────────────────────────
-   Inner gender door panel (colored)
+   Inner gender door decor
 ───────────────────────────────────────────── */
 function InnerDoorDecor({ bg, decorColor }: { bg: string; decorColor: string }) {
   return (
@@ -60,44 +91,18 @@ function InnerDoorDecor({ bg, decorColor }: { bg: string; decorColor: string }) 
 }
 
 /* ─────────────────────────────────────────────
-   Inner door label content
+   Inner door label
 ───────────────────────────────────────────── */
 function InnerDoorLabel({ name, symbol, label }: { name: string; symbol: string; label: string }) {
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 pointer-events-none select-none px-3">
-      {/* Symbol */}
-      <span
-        style={{
-          fontSize: "clamp(40px, 6vw, 88px)",
-          background: PURPLE_GRAD,
-          WebkitBackgroundClip: "text",
-          WebkitTextFillColor: "transparent",
-          backgroundClip: "text",
-          filter: "drop-shadow(0 0 16px rgba(139,92,246,0.35))",
-          lineHeight: 1,
-        }}
-      >
+      <span style={{ fontSize: "clamp(40px, 6vw, 88px)", background: PURPLE_GRAD, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text", filter: "drop-shadow(0 0 16px rgba(139,92,246,0.35))", lineHeight: 1 }}>
         {symbol}
       </span>
-      {/* Name */}
-      <span
-        className="font-serif font-bold text-center leading-tight"
-        style={{
-          fontSize: "clamp(18px, 2.5vw, 40px)",
-          background: PURPLE_GRAD,
-          WebkitBackgroundClip: "text",
-          WebkitTextFillColor: "transparent",
-          backgroundClip: "text",
-          filter: "drop-shadow(0 0 12px rgba(139,92,246,0.3))",
-        }}
-      >
+      <span className="font-serif font-bold text-center leading-tight" style={{ fontSize: "clamp(18px, 2.5vw, 40px)", background: PURPLE_GRAD, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text", filter: "drop-shadow(0 0 12px rgba(139,92,246,0.3))" }}>
         {name}
       </span>
-      {/* Gender label */}
-      <p
-        className="font-serif tracking-[0.4em] uppercase text-xs font-medium"
-        style={{ color: PURPLE_TEXT }}
-      >
+      <p className="font-serif tracking-[0.4em] uppercase text-xs font-medium" style={{ color: PURPLE_TEXT }}>
         {label}
       </p>
     </div>
@@ -182,13 +187,135 @@ function PathwayCard({ href, icon: Icon, title, description, cta, accent, bg, da
 }
 
 /* ─────────────────────────────────────────────
-   Inner door config
+   Star sparkle (unisex explosion)
 ───────────────────────────────────────────── */
-const INNER_DOORS: { gender: Gender; name: string; symbol: string; label: string; bg: string; decorColor: string }[] = [
-  { gender: "male",   name: "Varón",        symbol: "♂", label: "male",   bg: "#4c4c58", decorColor: "rgba(255,255,255,0.12)" },
-  { gender: "female", name: "Viva la Diva", symbol: "♀", label: "female", bg: "#f8f7f4", decorColor: "rgba(0,0,0,0.08)"       },
-  { gender: "unisex", name: "Vers Vibes",   symbol: "⚥", label: "unisex", bg: "#ede9fb", decorColor: "rgba(109,40,217,0.15)"  },
-]
+function SparkleStars({ onDone }: { onDone: () => void }) {
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden flex items-center justify-center">
+      {STAR_DEFS.map((star, i) => (
+        <motion.span
+          key={i}
+          className="absolute select-none"
+          style={{ fontSize: `${star.size}px`, color: star.color, textShadow: `0 0 12px ${star.color}, 0 0 24px ${star.color}` }}
+          initial={{ x: 0, y: 0, opacity: 0, scale: 0, rotate: 0 }}
+          animate={{
+            x: [0, star.tx * 0.4, star.tx],
+            y: [0, star.ty * 0.4, star.ty],
+            opacity: [0, 1, 1, 0],
+            scale: [0, 1.6, 1.2, 0],
+            rotate: [0, 180, 360],
+          }}
+          transition={{
+            duration: 1.3,
+            delay: star.delay,
+            ease: "easeOut",
+            times: [0, 0.3, 0.65, 1],
+          }}
+          onAnimationComplete={i === 6 ? onDone : undefined}
+        >
+          {star.char}
+        </motion.span>
+      ))}
+    </div>
+  )
+}
+
+/* ─────────────────────────────────────────────
+   Expanding overlay + gender-specific animation
+───────────────────────────────────────────── */
+function ExpandingDoorOverlay({
+  door,
+  phase,
+  onExpandDone,
+  onOpenDone,
+}: {
+  door: typeof INNER_DOORS[number]
+  phase: Phase
+  onExpandDone: () => void
+  onOpenDone: () => void
+}) {
+  const startLeft = `${door.idx * 33.333}%`
+
+  // During inner-expanding: animate from door's 1/3 slot to full width
+  // During inner-opening:   run gender animation on the full-width surface
+  const isExpanding = phase === "inner-expanding"
+  const isOpening   = phase === "inner-opening"
+
+  return (
+    <motion.div
+      className="absolute top-0 h-full z-20 overflow-hidden"
+      // Expansion animation: 1/3-width from door position → full width
+      initial={{ left: startLeft, width: "33.333%" }}
+      animate={{ left: "0%", width: "100%" }}
+      transition={{ duration: 0.55, ease: [0.4, 0, 0.2, 1] }}
+      onAnimationComplete={isExpanding ? onExpandDone : undefined}
+    >
+      {/* ─ MALE: full-width door swings left ─ */}
+      {door.gender === "male" && (
+        <motion.div
+          className="absolute inset-0"
+          style={{ transformOrigin: "left center", transformStyle: "preserve-3d", perspective: "1400px" }}
+          animate={isOpening ? { rotateY: -92 } : { rotateY: 0 }}
+          transition={{ duration: 1.3, ease: [0.25, 0.1, 0.25, 1] }}
+          onAnimationComplete={isOpening ? onOpenDone : undefined}
+        >
+          <InnerDoorDecor bg={door.bg} decorColor={door.decorColor} />
+          <InnerDoorLabel name={door.name} symbol={door.symbol} label={door.label} />
+        </motion.div>
+      )}
+
+      {/* ─ FEMALE: splits into left + right curtains ─ */}
+      {door.gender === "female" && (
+        <>
+          {/* Left curtain */}
+          <motion.div
+            className="absolute top-0 left-0 h-full overflow-hidden"
+            style={{ width: "50%", transformOrigin: "left center", transformStyle: "preserve-3d", perspective: "1400px" }}
+            animate={isOpening ? { rotateY: -92 } : { rotateY: 0 }}
+            transition={{ duration: 1.2, ease: [0.25, 0.1, 0.25, 1] }}
+          >
+            {/* Full door content visible within the clip */}
+            <div className="absolute top-0 left-0 h-full" style={{ width: "200%" }}>
+              <InnerDoorDecor bg={door.bg} decorColor={door.decorColor} />
+              <InnerDoorLabel name={door.name} symbol={door.symbol} label={door.label} />
+            </div>
+          </motion.div>
+
+          {/* Right curtain */}
+          <motion.div
+            className="absolute top-0 right-0 h-full overflow-hidden"
+            style={{ width: "50%", transformOrigin: "right center", transformStyle: "preserve-3d", perspective: "1400px" }}
+            animate={isOpening ? { rotateY: 92 } : { rotateY: 0 }}
+            transition={{ duration: 1.2, ease: [0.25, 0.1, 0.25, 1] }}
+            onAnimationComplete={isOpening ? onOpenDone : undefined}
+          >
+            {/* Full door content shifted left so right half is visible */}
+            <div className="absolute top-0 h-full" style={{ width: "200%", right: 0 }}>
+              <InnerDoorDecor bg={door.bg} decorColor={door.decorColor} />
+              <InnerDoorLabel name={door.name} symbol={door.symbol} label={door.label} />
+            </div>
+          </motion.div>
+        </>
+      )}
+
+      {/* ─ UNISEX: door fades + star explosion ─ */}
+      {door.gender === "unisex" && (
+        <>
+          <motion.div
+            className="absolute inset-0"
+            animate={isOpening ? { opacity: 0, scale: 1.04 } : { opacity: 1, scale: 1 }}
+            transition={{ duration: 0.7, ease: "easeIn" }}
+          >
+            <InnerDoorDecor bg={door.bg} decorColor={door.decorColor} />
+            <InnerDoorLabel name={door.name} symbol={door.symbol} label={door.label} />
+          </motion.div>
+
+          {isOpening && <SparkleStars onDone={onOpenDone} />}
+        </>
+      )}
+    </motion.div>
+  )
+}
 
 /* ─────────────────────────────────────────────
    Main component
@@ -198,6 +325,7 @@ export default function WardrobeEntrance() {
   const [selectedGender, setGender] = useState<Gender | null>(null)
   const [innerReady, setInnerReady] = useState(false)
   const [now, setNow]               = useState(new Date())
+
   const genderFilter = selectedGender ? { gender: selectedGender as ProductGender } : {}
   const { data: productsData } = useListProducts(genderFilter)
 
@@ -206,12 +334,17 @@ export default function WardrobeEntrance() {
     return () => clearInterval(id)
   }, [])
 
-  const hour     = now.getHours()
-  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"
+  const hour          = now.getHours()
+  const greeting      = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"
   const formattedDate = now.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })
   const formattedTime = now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true })
 
   const fragrances = (productsData as any)?.data ?? []
+
+  const selectedDoor = useMemo(
+    () => INNER_DOORS.find((d) => d.gender === selectedGender) ?? null,
+    [selectedGender]
+  )
 
   function handleMainOpen() {
     if (phase === "closed") setPhase("opening")
@@ -220,7 +353,6 @@ export default function WardrobeEntrance() {
   function handleMainDoorComplete() {
     if (phase === "opening") {
       setPhase("inner")
-      // Tiny delay so inner doors render before we un-gate pointer events
       setTimeout(() => setInnerReady(true), 50)
     }
   }
@@ -228,16 +360,19 @@ export default function WardrobeEntrance() {
   function handleGenderSelect(g: Gender) {
     if (phase === "inner") {
       setGender(g)
-      setPhase("inner-opening")
+      setPhase("inner-expanding")
     }
   }
 
-  function handleInnerDoorComplete() {
+  function handleExpandDone() {
+    if (phase === "inner-expanding") setPhase("inner-opening")
+  }
+
+  function handleOpenDone() {
     if (phase === "inner-opening") setPhase("open")
   }
 
-  // Animation targets for main outer doors
-  const mainDoorOpen = phase === "opening" || phase === "inner" || phase === "inner-opening" || phase === "open"
+  const mainDoorOpen = phase !== "closed"
 
   return (
     <div className="relative w-full overflow-hidden" style={{ height: "100dvh", background: "#c8c8d2" }}>
@@ -253,7 +388,6 @@ export default function WardrobeEntrance() {
         }}
       >
         <div className="relative min-h-full flex flex-col">
-          {/* Fragrance wall */}
           <motion.div
             className="px-4 md:px-8 pt-8 pb-4 max-w-5xl mx-auto w-full"
             initial={{ opacity: 0 }}
@@ -272,7 +406,6 @@ export default function WardrobeEntrance() {
             ) : (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} className="text-center py-10">
                 <p className="font-serif text-lg" style={{ color: "rgba(147,51,234,0.55)" }}>Your wardrobe awaits.</p>
-                <p className="text-sm mt-1" style={{ color: "rgba(147,51,234,0.45)" }}>Add your first fragrance to begin.</p>
                 <Link href="/add">
                   <motion.button className="mt-4 px-4 py-2 rounded-full text-sm" style={{ background: "rgba(109,40,217,0.1)", border: "1px solid rgba(109,40,217,0.2)", color: "rgba(109,40,217,0.8)" }} whileHover={{ scale: 1.03 }}>Add a fragrance</motion.button>
                 </Link>
@@ -280,12 +413,10 @@ export default function WardrobeEntrance() {
             )}
           </motion.div>
 
-          {/* Divider */}
           <motion.div className="max-w-5xl mx-auto w-full px-4 md:px-8 py-2" initial={{ opacity: 0 }} animate={{ opacity: phase === "open" ? 1 : 0 }} transition={{ delay: 0.5, duration: 0.6 }}>
             <div className="w-full h-[1px]" style={{ background: "linear-gradient(to right, transparent, rgba(109,40,217,0.2), rgba(0,0,0,0.08), rgba(109,40,217,0.2), transparent)" }} />
           </motion.div>
 
-          {/* Greeting & pathways */}
           <div className="px-4 md:px-8 py-8 max-w-3xl mx-auto w-full flex-1 flex flex-col">
             <motion.div className="mb-8 text-center" initial={{ opacity: 0, y: 16 }} animate={{ opacity: phase === "open" ? 1 : 0, y: phase === "open" ? 0 : 16 }} transition={{ delay: 0.55, duration: 0.6 }}>
               <p className="font-serif text-3xl md:text-4xl font-semibold mb-1" style={{ color: "rgba(15,15,30,0.9)" }}>{greeting}, Vincent.</p>
@@ -323,21 +454,17 @@ export default function WardrobeEntrance() {
       </div>
 
       {/* ══════════════════════════════════════════
-          OUTER SILVER DOORS — always on top until "inner"
+          OUTER SILVER DOORS
       ══════════════════════════════════════════ */}
       <AnimatePresence>
         {phase !== "open" && (
           <motion.div
             className="absolute inset-0 z-20"
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.35 }}
           >
-            {/* 3-D perspective wrapper for outer doors */}
-            <div
-              className="absolute inset-0 flex"
-              style={{ perspective: "1400px", perspectiveOrigin: "50% 40%" }}
-            >
-              {/* Left outer door */}
+            {/* Outer 3-D door pair */}
+            <div className="absolute inset-0 flex" style={{ perspective: "1400px", perspectiveOrigin: "50% 40%" }}>
               <motion.div
                 className="relative w-1/2 h-full"
                 style={{ transformOrigin: "left center", transformStyle: "preserve-3d", cursor: phase === "closed" ? "pointer" : "default" }}
@@ -348,8 +475,6 @@ export default function WardrobeEntrance() {
               >
                 <SilverDoorPanel side="left" />
               </motion.div>
-
-              {/* Right outer door */}
               <motion.div
                 className="relative w-1/2 h-full"
                 style={{ transformOrigin: "right center", transformStyle: "preserve-3d", cursor: phase === "closed" ? "pointer" : "default" }}
@@ -361,25 +486,20 @@ export default function WardrobeEntrance() {
               </motion.div>
             </div>
 
-            {/* Monogram — visible only when closed */}
+            {/* Monogram */}
             <motion.div
               className="absolute inset-0 flex items-center justify-center pointer-events-none z-30"
               animate={{ opacity: phase === "closed" ? 1 : 0, scale: phase === "closed" ? 1 : 0.92 }}
               transition={{ duration: 0.35 }}
             >
               <div className="flex flex-col items-center gap-4">
-                <span
-                  className="font-serif font-bold select-none leading-none"
-                  style={{ fontSize: "clamp(96px, 18vw, 220px)", background: PURPLE_GRAD, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text", filter: "drop-shadow(0 0 32px rgba(139,92,246,0.4)) drop-shadow(0 0 8px rgba(139,92,246,0.25))" }}
-                >
-                  V
-                </span>
+                <span className="font-serif font-bold select-none leading-none" style={{ fontSize: "clamp(96px, 18vw, 220px)", background: PURPLE_GRAD, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text", filter: "drop-shadow(0 0 32px rgba(139,92,246,0.4)) drop-shadow(0 0 8px rgba(139,92,246,0.25))" }}>V</span>
                 <p className="font-serif tracking-[0.5em] uppercase text-sm font-bold" style={{ color: PURPLE_TEXT }}>Vincere</p>
                 <p className="text-xs tracking-[0.25em] uppercase" style={{ color: "rgba(147,51,234,0.55)" }}>Your Fragrance Wardrobe</p>
               </div>
             </motion.div>
 
-            {/* Tap to open prompt */}
+            {/* Tap prompt */}
             <motion.div
               className="absolute bottom-10 left-0 right-0 flex flex-col items-center gap-2 pointer-events-none z-30"
               animate={{ opacity: phase === "closed" ? [0.5, 0.9, 0.5] : 0 }}
@@ -391,75 +511,65 @@ export default function WardrobeEntrance() {
               <p className="text-xs tracking-[0.3em] uppercase" style={{ color: "rgba(147,51,234,0.55)" }}>tap to open</p>
             </motion.div>
 
-            {/* ── INNER GENDER DOORS — revealed after outer doors swing open ── */}
+            {/* ─────────────────────────────────────────
+                INNER GENDER DOORS
+            ───────────────────────────────────────── */}
             <AnimatePresence>
-              {(phase === "inner" || phase === "inner-opening") && innerReady && (
+              {(phase === "inner" || phase === "inner-expanding" || phase === "inner-opening") && innerReady && (
                 <motion.div
-                  className="absolute inset-0 z-10 flex"
+                  className="absolute inset-0 z-10"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  transition={{ duration: 0.5 }}
-                  style={{ perspective: "1400px", perspectiveOrigin: "50% 40%" }}
+                  transition={{ duration: 0.45 }}
                 >
-                  {INNER_DOORS.map((door, idx) => {
-                    const isSelected  = selectedGender === door.gender
-                    const anySelected = phase === "inner-opening"
+                  {/* ── The three idle flex doors (visible in "inner" phase only) ── */}
+                  <div className="absolute inset-0 flex">
+                    {INNER_DOORS.map((door, idx) => {
+                      const isPicked = phase !== "inner"  // any door was clicked
+                      return (
+                        <motion.div
+                          key={door.gender}
+                          className="relative h-full"
+                          style={{ width: "33.333%", cursor: phase === "inner" ? "pointer" : "default" }}
+                          animate={isPicked ? { opacity: 0 } : { opacity: 1 }}
+                          transition={{ duration: 0.25, ease: "easeIn" }}
+                          onClick={() => handleGenderSelect(door.gender)}
+                        >
+                          <InnerDoorDecor bg={door.bg} decorColor={door.decorColor} />
+                          <InnerDoorLabel name={door.name} symbol={door.symbol} label={door.label} />
 
-                    // Swing direction: left door → left hinge, middle → left hinge (opens left), right → right hinge
-                    const origin  = idx === 2 ? "right center" : "left center"
-                    const openAngle = idx === 2 ? 92 : -92
+                          {/* Hover shimmer */}
+                          {phase === "inner" && (
+                            <motion.div
+                              className="absolute inset-0 pointer-events-none"
+                              initial={{ opacity: 0 }}
+                              whileHover={{ opacity: 1 }}
+                              style={{ background: "radial-gradient(ellipse at 50% 40%, rgba(139,92,246,0.12) 0%, transparent 70%)" }}
+                            />
+                          )}
 
-                    return (
-                      <motion.div
-                        key={door.gender}
-                        className="relative h-full"
-                        style={{
-                          width: "33.333%",
-                          transformOrigin: origin,
-                          transformStyle: "preserve-3d",
-                          cursor: phase === "inner" ? "pointer" : "default",
-                          zIndex: isSelected ? 2 : 1,
-                        }}
-                        animate={
-                          anySelected
-                            ? isSelected
-                              ? { rotateY: openAngle, opacity: 1 }
-                              : { opacity: 0, scale: 0.97 }
-                            : { rotateY: 0, opacity: 1, scale: 1 }
-                        }
-                        transition={
-                          isSelected
-                            ? { duration: 1.2, ease: [0.25, 0.1, 0.25, 1] }
-                            : { duration: 0.45, ease: "easeIn" }
-                        }
-                        onAnimationComplete={isSelected ? handleInnerDoorComplete : undefined}
-                        onClick={() => handleGenderSelect(door.gender)}
-                      >
-                        <InnerDoorDecor bg={door.bg} decorColor={door.decorColor} />
-                        <InnerDoorLabel name={door.name} symbol={door.symbol} label={door.label} />
+                          {/* Divider */}
+                          {idx < 2 && (
+                            <div className="absolute top-0 right-0 w-[1px] h-full" style={{ background: "rgba(100,80,140,0.2)" }} />
+                          )}
+                        </motion.div>
+                      )
+                    })}
+                  </div>
 
-                        {/* Hover shimmer — only when inner is idle */}
-                        {phase === "inner" && (
-                          <motion.div
-                            className="absolute inset-0 pointer-events-none"
-                            initial={{ opacity: 0 }}
-                            whileHover={{ opacity: 1 }}
-                            style={{ background: "radial-gradient(ellipse at 50% 40%, rgba(139,92,246,0.12) 0%, transparent 70%)" }}
-                          />
-                        )}
+                  {/* ── Expanding overlay (appears once a door is chosen) ── */}
+                  {selectedDoor && (phase === "inner-expanding" || phase === "inner-opening") && (
+                    <ExpandingDoorOverlay
+                      door={selectedDoor}
+                      phase={phase}
+                      onExpandDone={handleExpandDone}
+                      onOpenDone={handleOpenDone}
+                    />
+                  )}
 
-                        {/* Vertical divider between doors */}
-                        {idx < 2 && (
-                          <div className="absolute top-0 right-0 w-[1px] h-full" style={{ background: "rgba(100,80,140,0.2)" }} />
-                        )}
-                      </motion.div>
-                    )
-                  })}
-
-                  {/* "Choose your fragrance line" prompt */}
+                  {/* Choose prompt */}
                   <motion.div
                     className="absolute bottom-10 left-0 right-0 flex flex-col items-center gap-2 pointer-events-none"
-                    initial={{ opacity: 0 }}
                     animate={{ opacity: phase === "inner" ? [0.5, 0.9, 0.5] : 0 }}
                     transition={phase === "inner" ? { duration: 2.8, repeat: Infinity, ease: "easeInOut", delay: 0.3 } : { duration: 0.2 }}
                   >
