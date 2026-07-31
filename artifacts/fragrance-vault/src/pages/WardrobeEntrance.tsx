@@ -186,8 +186,8 @@ function PathwayCard({ href, icon: Icon, title, description, cta, accent, bg, da
 ───────────────────────────────────────────── */
 const INNER_DOORS: { gender: Gender; name: string; symbol: string; label: string; bg: string; decorColor: string }[] = [
   { gender: "male",   name: "Varón",        symbol: "♂", label: "male",   bg: "#4c4c58", decorColor: "rgba(255,255,255,0.12)" },
-  { gender: "female", name: "Viva la Diva", symbol: "♀", label: "female", bg: "#ede9fb", decorColor: "rgba(109,40,217,0.15)"  },
-  { gender: "unisex", name: "Vers Vibes",   symbol: "⚥", label: "unisex", bg: "#f8f7f4", decorColor: "rgba(0,0,0,0.08)"       },
+  { gender: "female", name: "Viva la Diva", symbol: "♀", label: "female", bg: "#f8f7f4", decorColor: "rgba(0,0,0,0.08)"       },
+  { gender: "unisex", name: "Vers Vibes",   symbol: "⚥", label: "unisex", bg: "#ede9fb", decorColor: "rgba(109,40,217,0.15)"  },
 ]
 
 /* ─────────────────────────────────────────────
@@ -308,8 +308,8 @@ export default function WardrobeEntrance() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <PathwayCard href="/collection" icon={Sparkles} title="Select a Fragrance" description="Browse and choose from your personal collection." cta="Explore My Collection" accent="#a78bfa" bg="#4c4c58" dark delay={0.85} />
-              <PathwayCard href="/ai-layering-studio" icon={Layers} title="Layer Fragrances" description="Craft your signature scent in the Layering Lab." cta="Create a Layer" accent="#7c3aed" bg="#ede9fb" delay={0.95} />
-              <PathwayCard href="/mood" icon={Heart} title="Choose a Feeling" description="Let your mood guide you to your perfect fragrance." cta="How Do I Want To Feel?" accent="#7c3aed" bg="#f8f7f4" delay={1.05} placeholder />
+              <PathwayCard href="/ai-layering-studio" icon={Layers} title="Layer Fragrances" description="Craft your signature scent in the Layering Lab." cta="Create a Layer" accent="#7c3aed" bg="#f8f7f4" delay={0.95} />
+              <PathwayCard href="/mood" icon={Heart} title="Choose a Feeling" description="Let your mood guide you to your perfect fragrance." cta="How Do I Want To Feel?" accent="#7c3aed" bg="#ede9fb" delay={1.05} placeholder />
             </div>
             <div className="h-12" />
           </div>
