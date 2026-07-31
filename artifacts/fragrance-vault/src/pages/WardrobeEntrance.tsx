@@ -220,6 +220,222 @@ function SparkleStars({ onDone }: { onDone: () => void }) {
 }
 
 /* ─────────────────────────────────────────────
+   Bank vault door (male) — combination lock spin + swing
+───────────────────────────────────────────── */
+function VaultDoor({ isOpening, onDone }: { isOpening: boolean; onDone: () => void }) {
+  const [spinDone, setSpinDone] = useState(false)
+  const [glowing, setGlowing]   = useState(false)
+
+  return (
+    <motion.div
+      className="absolute inset-0"
+      style={{
+        background: "linear-gradient(160deg, #2e2e3c 0%, #252533 50%, #1e1e2a 100%)",
+        transformOrigin: "left center",
+        transformStyle: "preserve-3d",
+        perspective: "1400px",
+      }}
+      animate={spinDone ? { rotateY: -92 } : { rotateY: 0 }}
+      transition={{ duration: 1.5, ease: [0.25, 0.1, 0.25, 1] }}
+      onAnimationComplete={() => { if (spinDone) onDone() }}
+    >
+      {/* Heavy steel door frame */}
+      <div className="absolute pointer-events-none" style={{
+        inset: 0,
+        border: "10px solid #3a3a4a",
+        boxShadow: "inset 0 0 0 2px #5a5a6a, inset 0 0 0 5px #2a2a38, inset 0 0 0 6px #4a4a5a",
+      }} />
+      {/* Inner panel */}
+      <div className="absolute pointer-events-none" style={{
+        inset: "32px",
+        border: "3px solid #323242",
+        boxShadow: "inset 0 0 0 1px #4a4a5a",
+      }} />
+
+      {/* "VINCERE" stamped at top */}
+      <div style={{
+        position: "absolute", top: 52, left: "50%", transform: "translateX(-50%)",
+        fontSize: 11, letterSpacing: "0.55em", textTransform: "uppercase",
+        color: "rgba(120,120,150,0.5)", fontFamily: "serif", whiteSpace: "nowrap",
+        userSelect: "none",
+      }}>VINCERE</div>
+
+      {/* Corner + mid rivets */}
+      {[
+        { top: 18, left: 18 }, { top: 18, right: 18 },
+        { bottom: 18, left: 18 }, { bottom: 18, right: 18 },
+        { top: "calc(50% - 9px)", left: 18 }, { top: "calc(50% - 9px)", right: 18 },
+      ].map((pos, i) => (
+        <div key={i} className="absolute pointer-events-none" style={{
+          ...pos,
+          width: 18, height: 18, borderRadius: "50%",
+          background: "radial-gradient(circle at 35% 35%, #6a6a7a, #2a2a3a)",
+          boxShadow: "0 2px 6px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.08)",
+        }} />
+      ))}
+
+      {/* Right locking bolts (3) — slide right on unlock */}
+      {[0.25, 0.5, 0.75].map((yFrac, i) => (
+        <motion.div key={`rb${i}`} className="absolute" style={{
+          right: 0, top: `${yFrac * 100}%`, transform: "translateY(-50%)",
+          width: 52, height: 22,
+          background: "linear-gradient(90deg, #2a2a3a 0%, #5a5a6a 35%, #9a9aaa 65%, #7a7a8a 100%)",
+          borderRadius: "4px 0 0 4px",
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.15), 0 2px 8px rgba(0,0,0,0.5)",
+        }}
+          animate={spinDone ? { x: 60 } : { x: 0 }}
+          transition={{ duration: 0.38, delay: i * 0.08, ease: [0.4, 0, 1, 1] }}
+        />
+      ))}
+
+      {/* Left locking bolts (2) — slide left on unlock */}
+      {[0.32, 0.68].map((yFrac, i) => (
+        <motion.div key={`lb${i}`} className="absolute" style={{
+          left: 0, top: `${yFrac * 100}%`, transform: "translateY(-50%)",
+          width: 44, height: 18,
+          background: "linear-gradient(270deg, #2a2a3a 0%, #5a5a6a 35%, #9a9aaa 65%, #7a7a8a 100%)",
+          borderRadius: "0 4px 4px 0",
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.15), 0 2px 8px rgba(0,0,0,0.5)",
+        }}
+          animate={spinDone ? { x: -52 } : { x: 0 }}
+          transition={{ duration: 0.38, delay: i * 0.08, ease: [0.4, 0, 1, 1] }}
+        />
+      ))}
+
+      {/* ── Combination dial ── */}
+      <div style={{
+        position: "absolute", top: "50%", left: "50%",
+        transform: "translate(-50%, -56%)",
+      }}>
+        {/* Outer bezel */}
+        <div style={{
+          width: "clamp(150px, 23vw, 230px)", height: "clamp(150px, 23vw, 230px)",
+          borderRadius: "50%", position: "relative",
+          background: "radial-gradient(circle at 35% 30%, #5e5e6e, #28283a)",
+          border: "4px solid #4a4a5a",
+          boxShadow: "0 8px 36px rgba(0,0,0,0.85), inset 0 2px 5px rgba(255,255,255,0.07), 0 0 0 2px #1a1a28",
+        }}>
+          {/* Fixed indicator arrow at 12 o'clock */}
+          <div style={{
+            position: "absolute", top: -16, left: "50%", transform: "translateX(-50%)",
+            width: 0, height: 0,
+            borderLeft: "8px solid transparent", borderRight: "8px solid transparent",
+            borderBottom: "16px solid #c084fc",
+            filter: "drop-shadow(0 0 8px rgba(192,132,252,0.9))",
+          }} />
+
+          {/* Spinning dial disc */}
+          <motion.div
+            style={{
+              position: "absolute", inset: 10, borderRadius: "50%",
+              background: "radial-gradient(circle at 40% 36%, #32324a, #14141e)",
+              border: "2px solid #3a3a4a",
+              overflow: "hidden",
+            }}
+            animate={isOpening && !spinDone
+              ? { rotate: [0, 1100, 390, 730] }
+              : { rotate: 0 }}
+            transition={isOpening && !spinDone
+              ? { duration: 3.2, ease: "easeInOut", times: [0, 0.42, 0.72, 1] }
+              : { duration: 0 }}
+            onAnimationComplete={() => {
+              if (isOpening && !spinDone) {
+                setGlowing(true)
+                setTimeout(() => setSpinDone(true), 320)
+              }
+            }}
+          >
+            {/* Tick marks + numbers on spinning face */}
+            <svg style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
+              viewBox="0 0 160 160">
+              {/* 40 ticks every 9° */}
+              {Array.from({ length: 40 }, (_, i) => {
+                const rad = ((i * 9) - 90) * Math.PI / 180
+                const isMajor = i % 4 === 0
+                const rO = 76, rI = isMajor ? 63 : 70
+                return (
+                  <line key={i}
+                    x1={80 + rO * Math.cos(rad)} y1={80 + rO * Math.sin(rad)}
+                    x2={80 + rI * Math.cos(rad)} y2={80 + rI * Math.sin(rad)}
+                    stroke={isMajor ? "#9a9aaa" : "#3e3e52"}
+                    strokeWidth={isMajor ? 2.5 : 1}
+                  />
+                )
+              })}
+              {/* Numbers 0–90 at every 4th tick (36° apart) */}
+              {Array.from({ length: 10 }, (_, i) => {
+                const rad = ((i * 36) - 90) * Math.PI / 180
+                const r = 52
+                return (
+                  <text key={i}
+                    x={80 + r * Math.cos(rad)} y={80 + r * Math.sin(rad)}
+                    textAnchor="middle" dominantBaseline="middle"
+                    fontSize="10" fill="#7a7a9a" fontFamily="monospace" fontWeight="bold"
+                  >{i * 10}</text>
+                )
+              })}
+              {/* 8 radial spokes near center */}
+              {Array.from({ length: 8 }, (_, i) => {
+                const rad = (i * 45) * Math.PI / 180
+                return (
+                  <line key={i}
+                    x1={80 + 14 * Math.cos(rad)} y1={80 + 14 * Math.sin(rad)}
+                    x2={80 + 32 * Math.cos(rad)} y2={80 + 32 * Math.sin(rad)}
+                    stroke="#3a3a52" strokeWidth={2}
+                  />
+                )
+              })}
+            </svg>
+            {/* Center hub knob */}
+            <div style={{
+              position: "absolute", top: "50%", left: "50%",
+              transform: "translate(-50%, -50%)",
+              width: 28, height: 28, borderRadius: "50%",
+              background: "radial-gradient(circle at 38% 35%, #7a7a8a, #28283a)",
+              boxShadow: "0 3px 8px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.12)",
+              border: "1px solid #5a5a6a",
+            }} />
+          </motion.div>
+
+          {/* Purple glow flash when combination is accepted */}
+          <motion.div style={{
+            position: "absolute", inset: 10, borderRadius: "50%",
+            background: "radial-gradient(circle, rgba(192,132,252,0.45) 0%, transparent 70%)",
+            pointerEvents: "none",
+          }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: glowing ? [0, 1, 0] : 0 }}
+            transition={{ duration: 0.55, ease: "easeOut" }}
+          />
+        </div>
+      </div>
+
+      {/* Door label below dial */}
+      <div style={{
+        position: "absolute", bottom: "16%", left: "50%",
+        transform: "translateX(-50%)", textAlign: "center", whiteSpace: "nowrap",
+      }}>
+        <div style={{
+          fontSize: "clamp(28px, 4.5vw, 60px)",
+          background: PURPLE_GRAD, WebkitBackgroundClip: "text",
+          WebkitTextFillColor: "transparent", backgroundClip: "text",
+          filter: "drop-shadow(0 0 12px rgba(139,92,246,0.4))", lineHeight: 1,
+        }}>♂</div>
+        <div className="font-serif font-bold" style={{
+          fontSize: "clamp(14px, 2.2vw, 36px)", marginTop: 4, letterSpacing: "0.05em",
+          background: PURPLE_GRAD, WebkitBackgroundClip: "text",
+          WebkitTextFillColor: "transparent", backgroundClip: "text",
+        }}>Varón</div>
+        <div style={{
+          fontSize: 9, letterSpacing: "0.3em", textTransform: "uppercase",
+          color: PURPLE_TEXT, marginTop: 4,
+        }}>male</div>
+      </div>
+    </motion.div>
+  )
+}
+
+/* ─────────────────────────────────────────────
    Expanding overlay + gender-specific animation
 ───────────────────────────────────────────── */
 function ExpandingDoorOverlay({
@@ -249,18 +465,9 @@ function ExpandingDoorOverlay({
       transition={{ duration: 0.55, ease: [0.4, 0, 0.2, 1] }}
       onAnimationComplete={isExpanding ? onExpandDone : undefined}
     >
-      {/* ─ MALE: full-width door swings left ─ */}
+      {/* ─ MALE: bank vault door — spin lock then swing ─ */}
       {door.gender === "male" && (
-        <motion.div
-          className="absolute inset-0"
-          style={{ transformOrigin: "left center", transformStyle: "preserve-3d", perspective: "1400px" }}
-          animate={isOpening ? { rotateY: -92 } : { rotateY: 0 }}
-          transition={{ duration: 1.3, ease: [0.25, 0.1, 0.25, 1] }}
-          onAnimationComplete={isOpening ? onOpenDone : undefined}
-        >
-          <InnerDoorDecor bg={door.bg} decorColor={door.decorColor} />
-          <InnerDoorLabel name={door.name} symbol={door.symbol} label={door.label} />
-        </motion.div>
+        <VaultDoor isOpening={isOpening} onDone={onOpenDone} />
       )}
 
       {/* ─ FEMALE: theater curtain rises upward ─ */}
