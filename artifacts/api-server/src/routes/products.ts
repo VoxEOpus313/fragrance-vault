@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { and, eq, ilike, or, desc, sql } from "drizzle-orm";
+import { and, eq, ilike, or, asc, sql } from "drizzle-orm";
 import { db, productsTable } from "@workspace/db";
 import {
   ListProductsQueryParams,
@@ -52,7 +52,7 @@ router.get("/products", async (req, res): Promise<void> => {
     .select()
     .from(productsTable)
     .where(conditions.length > 0 ? and(...conditions) : undefined)
-    .orderBy(desc(productsTable.createdAt));
+    .orderBy(asc(productsTable.name), asc(productsTable.brand));
 
   res.json(ListProductsResponse.parse(products));
 });
