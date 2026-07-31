@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react"
-import { useListProducts, ProductCategory } from "@workspace/api-client-react"
-import { Link } from "wouter"
+import { useListProducts, ProductCategory, ProductGender } from "@workspace/api-client-react"
+import { Link, useSearch } from "wouter"
 import { Button } from "@/components/ui/button"
 import { Search, Plus, FilterX } from "lucide-react"
 import { formatCategory } from "@/lib/utils"
@@ -58,9 +58,14 @@ export default function Collection() {
   const [search, setSearch]     = useState("")
   const [category, setCategory] = useState<ProductCategory | "">("")
 
+  // Gender comes from the URL (?gender=male|female|unisex) set by WardrobeEntrance
+  const searchStr = useSearch()
+  const urlGender = new URLSearchParams(searchStr).get("gender") as ProductGender | null
+
   const { data: products, isLoading } = useListProducts({
     search:   search || undefined,
     category: category || undefined,
+    gender:   urlGender || undefined,
   })
 
   const groups = useMemo(() => groupProducts((products ?? []) as Product[]), [products])

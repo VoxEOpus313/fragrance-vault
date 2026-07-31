@@ -22,6 +22,7 @@ export const PRODUCT_CATEGORIES = [
 ] as const;
 
 export const PRODUCT_INTENSITIES = ["light", "moderate", "strong"] as const;
+export const PRODUCT_GENDERS = ["male", "female", "unisex"] as const;
 
 export const productsTable = pgTable("products", {
   id: serial("id").primaryKey(),
@@ -36,6 +37,7 @@ export const productsTable = pgTable("products", {
     .default(100),
   price: numeric("price", { mode: "number" }),
   purchaseDate: date("purchase_date", { mode: "string" }),
+  gender: text("gender"),
   imageUrl: text("image_url"),
   personalNotes: text("personal_notes"),
   createdAt: timestamp("created_at", { withTimezone: true })

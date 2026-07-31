@@ -13,6 +13,14 @@ export interface ErrorResponse {
   error: string;
 }
 
+export type ProductGender = typeof ProductGender[keyof typeof ProductGender];
+
+export const ProductGender = {
+  male: 'male',
+  female: 'female',
+  unisex: 'unisex',
+} as const;
+
 export type ProductCategory = typeof ProductCategory[keyof typeof ProductCategory];
 
 
@@ -69,6 +77,7 @@ export interface Product {
   purchaseDate?: string | null;
   /** @nullable */
   imageUrl?: string | null;
+  gender?: ProductGender;
   /** @nullable */
   personalNotes?: string | null;
   createdAt: string;
@@ -540,5 +549,6 @@ export interface FragranceLookupResult {
 export type ListProductsParams = {
 category?: ProductCategory;
 search?: string;
+gender?: ProductGender;
 };
 

@@ -34,6 +34,9 @@ router.get("/products", async (req, res): Promise<void> => {
   if (query.data.category) {
     conditions.push(eq(productsTable.category, query.data.category));
   }
+  if (query.data.gender) {
+    conditions.push(eq(productsTable.gender, query.data.gender));
+  }
   if (query.data.search) {
     const term = `%${query.data.search}%`;
     conditions.push(

@@ -51,6 +51,11 @@ paths:
           required: false
           schema:
             type: string
+        - name: gender
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/ProductGender"
       responses:
         "200":
           description: List of products
@@ -462,6 +467,13 @@ components:
       required:
         - error
 
+    ProductGender:
+      type: string
+      enum:
+        - male
+        - female
+        - unisex
+
     ProductCategory:
       type: string
       enum:
@@ -512,6 +524,8 @@ components:
           format: date
         imageUrl:
           type: ["string", "null"]
+        gender:
+          $ref: "#/components/schemas/ProductGender"
         personalNotes:
           type: ["string", "null"]
         createdAt:
@@ -557,6 +571,8 @@ components:
           format: date
         imageUrl:
           type: ["string", "null"]
+        gender:
+          $ref: "#/components/schemas/ProductGender"
         personalNotes:
           type: ["string", "null"]
       required:
@@ -595,6 +611,8 @@ components:
           format: date
         imageUrl:
           type: ["string", "null"]
+        gender:
+          $ref: "#/components/schemas/ProductGender"
         personalNotes:
           type: ["string", "null"]
 

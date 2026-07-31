@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Link } from "wouter"
 import { Layers, Sparkles, Heart, Cloud, Wind, Sun, Clock, ChevronRight } from "lucide-react"
-import { useListProducts } from "@workspace/api-client-react"
+import { useListProducts, ProductGender } from "@workspace/api-client-react"
 
 /* ─────────────────────────────────────────────
    Shared palette
@@ -198,7 +198,8 @@ export default function WardrobeEntrance() {
   const [selectedGender, setGender] = useState<Gender | null>(null)
   const [innerReady, setInnerReady] = useState(false)
   const [now, setNow]               = useState(new Date())
-  const { data: productsData }      = useListProducts({})
+  const genderFilter = selectedGender ? { gender: selectedGender as ProductGender } : {}
+  const { data: productsData } = useListProducts(genderFilter)
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000)
@@ -306,11 +307,16 @@ export default function WardrobeEntrance() {
               How do you want to experience your scent today?
             </motion.p>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <PathwayCard href="/collection" icon={Sparkles} title="Select a Fragrance" description="Browse and choose from your personal collection." cta="Explore My Collection" accent="#a78bfa" bg="#4c4c58" dark delay={0.85} />
-              <PathwayCard href="/ai-layering-studio" icon={Layers} title="Layer Fragrances" description="Craft your signature scent in the Layering Lab." cta="Create a Layer" accent="#7c3aed" bg="#f8f7f4" delay={0.95} />
-              <PathwayCard href="/mood" icon={Heart} title="Choose a Feeling" description="Let your mood guide you to your perfect fragrance." cta="How Do I Want To Feel?" accent="#7c3aed" bg="#ede9fb" delay={1.05} placeholder />
-            </div>
+            {(() => {
+              const gq = selectedGender ? `?gender=${selectedGender}` : ""
+              return (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <PathwayCard href={`/collection${gq}`} icon={Sparkles} title="Select a Fragrance" description="Browse and choose from your personal collection." cta="Explore My Collection" accent="#a78bfa" bg="#4c4c58" dark delay={0.85} />
+                  <PathwayCard href={`/ai-layering-studio${gq}`} icon={Layers} title="Layer Fragrances" description="Craft your signature scent in the Layering Lab." cta="Create a Layer" accent="#7c3aed" bg="#f8f7f4" delay={0.95} />
+                  <PathwayCard href={`/mood${gq}`} icon={Heart} title="Choose a Feeling" description="Let your mood guide you to your perfect fragrance." cta="How Do I Want To Feel?" accent="#7c3aed" bg="#ede9fb" delay={1.05} placeholder />
+                </div>
+              )
+            })()}
             <div className="h-12" />
           </div>
         </div>

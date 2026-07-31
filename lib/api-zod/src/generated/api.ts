@@ -22,7 +22,8 @@ export const HealthCheckResponse = zod.object({
  */
 export const ListProductsQueryParams = zod.object({
   "category": zod.enum(['perfume', 'cologne', 'body_wash', 'lotion', 'cream', 'beard_oil', 'beard_butter', 'beard_balm']).optional(),
-  "search": zod.coerce.string().optional()
+  "search": zod.coerce.string().optional(),
+  "gender": zod.enum(['male', 'female', 'unisex']).optional()
 })
 
 export const listProductsResponseAmountRemainingPercentMin = 0;
@@ -42,6 +43,7 @@ export const ListProductsResponseItem = zod.object({
   "price": zod.number().nullish(),
   "purchaseDate": zod.coerce.date().nullish(),
   "imageUrl": zod.string().nullish(),
+  "gender": zod.enum(['male', 'female', 'unisex']).nullish(),
   "personalNotes": zod.string().nullish(),
   "createdAt": zod.coerce.date()
 })
