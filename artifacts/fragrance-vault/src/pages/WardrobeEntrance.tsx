@@ -34,25 +34,24 @@ const INNER_DOORS: {
 ───────────────────────────────────────────── */
 // 4 project palette colors: light purple, main purple, deep purple, pink/fuchsia
 const PALETTE = ["#c084fc", "#a78bfa", "#7c3aed", "#e879f9"]
-const STAR_DEFS = [
-  { char: "✦", color: PALETTE[0], dist: 200, angleDeg: 0,     delay: 0.00, size: 32 },
-  { char: "✧", color: PALETTE[1], dist: 260, angleDeg: 27.7,  delay: 0.05, size: 24 },
-  { char: "✦", color: PALETTE[2], dist: 170, angleDeg: 55.4,  delay: 0.09, size: 36 },
-  { char: "✧", color: PALETTE[3], dist: 240, angleDeg: 83.1,  delay: 0.03, size: 22 },
-  { char: "✦", color: PALETTE[0], dist: 210, angleDeg: 110.8, delay: 0.07, size: 28 },
-  { char: "✧", color: PALETTE[1], dist: 280, angleDeg: 138.5, delay: 0.02, size: 26 },
-  { char: "✦", color: PALETTE[2], dist: 185, angleDeg: 166.2, delay: 0.08, size: 34 },
-  { char: "✧", color: PALETTE[3], dist: 250, angleDeg: 193.8, delay: 0.04, size: 22 },
-  { char: "✦", color: PALETTE[0], dist: 220, angleDeg: 221.5, delay: 0.10, size: 30 },
-  { char: "✧", color: PALETTE[1], dist: 270, angleDeg: 249.2, delay: 0.01, size: 24 },
-  { char: "✦", color: PALETTE[2], dist: 160, angleDeg: 276.9, delay: 0.06, size: 38 },
-  { char: "✧", color: PALETTE[3], dist: 230, angleDeg: 304.6, delay: 0.03, size: 26 },
-  { char: "✦", color: PALETTE[0], dist: 300, angleDeg: 332.3, delay: 0.07, size: 28 },
-].map((s) => ({
-  ...s,
-  tx: Math.cos((s.angleDeg * Math.PI) / 180) * s.dist,
-  ty: Math.sin((s.angleDeg * Math.PI) / 180) * s.dist,
-}))
+
+// 65 stars across 5 concentric rings, evenly spaced in angle
+const RINGS = [100, 160, 215, 265, 310]
+const STAR_DEFS = Array.from({ length: 65 }, (_, i) => {
+  const angleDeg = (i * 360) / 65
+  const rad = (angleDeg * Math.PI) / 180
+  const dist = RINGS[i % RINGS.length]
+  return {
+    char:     i % 2 === 0 ? "✦" : "✧",
+    color:    PALETTE[i % 4],
+    dist,
+    angleDeg,
+    delay:    (i % 13) * 0.011,
+    size:     18 + (i % 5) * 5,   // 18 22 27 32 37 cycling
+    tx:       Math.cos(rad) * dist,
+    ty:       Math.sin(rad) * dist,
+  }
+})
 
 /* ─────────────────────────────────────────────
    Outer silver door panel
@@ -264,38 +263,37 @@ function ExpandingDoorOverlay({
         </motion.div>
       )}
 
-      {/* ─ FEMALE: splits into left + right curtains ─ */}
+      {/* ─ FEMALE: theater curtain rises upward ─ */}
       {door.gender === "female" && (
-        <>
-          {/* Left curtain */}
-          <motion.div
-            className="absolute top-0 left-0 h-full overflow-hidden"
-            style={{ width: "50%", transformOrigin: "left center", transformStyle: "preserve-3d", perspective: "1400px" }}
-            animate={isOpening ? { rotateY: -92 } : { rotateY: 0 }}
-            transition={{ duration: 1.2, ease: [0.25, 0.1, 0.25, 1] }}
-          >
-            {/* Full door content visible within the clip */}
-            <div className="absolute top-0 left-0 h-full" style={{ width: "200%" }}>
-              <InnerDoorDecor bg={door.bg} decorColor={door.decorColor} />
-              <InnerDoorLabel name={door.name} symbol={door.symbol} label={door.label} />
-            </div>
-          </motion.div>
+        <motion.div
+          className="absolute inset-0 overflow-hidden"
+          style={{ transformOrigin: "center top" }}
+          animate={isOpening ? { y: "-100%" } : { y: "0%" }}
+          transition={{ duration: 1.6, ease: [0.45, 0, 0.2, 1] }}
+          onAnimationComplete={isOpening ? onOpenDone : undefined}
+        >
+          <InnerDoorDecor bg={door.bg} decorColor={door.decorColor} />
+          <InnerDoorLabel name={door.name} symbol={door.symbol} label={door.label} />
 
-          {/* Right curtain */}
-          <motion.div
-            className="absolute top-0 right-0 h-full overflow-hidden"
-            style={{ width: "50%", transformOrigin: "right center", transformStyle: "preserve-3d", perspective: "1400px" }}
-            animate={isOpening ? { rotateY: 92 } : { rotateY: 0 }}
-            transition={{ duration: 1.2, ease: [0.25, 0.1, 0.25, 1] }}
-            onAnimationComplete={isOpening ? onOpenDone : undefined}
-          >
-            {/* Full door content shifted left so right half is visible */}
-            <div className="absolute top-0 h-full" style={{ width: "200%", right: 0 }}>
-              <InnerDoorDecor bg={door.bg} decorColor={door.decorColor} />
-              <InnerDoorLabel name={door.name} symbol={door.symbol} label={door.label} />
-            </div>
-          </motion.div>
-        </>
+          {/* Valance — ornate top edge visible as curtain rises */}
+          <div
+            className="absolute bottom-0 left-0 right-0 pointer-events-none"
+            style={{
+              height: "18px",
+              background: "linear-gradient(180deg, transparent 0%, rgba(109,40,217,0.18) 60%, rgba(109,40,217,0.35) 100%)",
+              boxShadow: "0 4px 18px 2px rgba(109,40,217,0.22)",
+            }}
+          />
+
+          {/* Fabric sheen — subtle diagonal highlight suggesting draped cloth */}
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                "repeating-linear-gradient(175deg, transparent 0px, transparent 38px, rgba(255,255,255,0.04) 39px, rgba(255,255,255,0.04) 42px)",
+            }}
+          />
+        </motion.div>
       )}
 
       {/* ─ UNISEX: door fades + star explosion ─ */}
