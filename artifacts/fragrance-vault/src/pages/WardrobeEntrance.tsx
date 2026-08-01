@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import { Link } from "wouter"
 import { Layers, Sparkles, Heart, Cloud, Wind, Sun, Clock, ChevronRight } from "lucide-react"
 import { useListProducts, ProductGender } from "@workspace/api-client-react"
+import FemaleTheaterCurtain from "@/components/entrance/FemaleTheaterCurtain"
 
 /* ─────────────────────────────────────────────
    Shared palette
@@ -470,37 +471,9 @@ function ExpandingDoorOverlay({
         <VaultDoor isOpening={isOpening} onDone={onOpenDone} />
       )}
 
-      {/* ─ FEMALE: theater curtain rises upward ─ */}
+      {/* ─ FEMALE: ivy theater curtain rises upward ─ */}
       {door.gender === "female" && (
-        <motion.div
-          className="absolute inset-0 overflow-hidden"
-          style={{ transformOrigin: "center top" }}
-          animate={isOpening ? { y: "-100%" } : { y: "0%" }}
-          transition={{ duration: 1.6, ease: [0.45, 0, 0.2, 1] }}
-          onAnimationComplete={isOpening ? onOpenDone : undefined}
-        >
-          <InnerDoorDecor bg={door.bg} decorColor={door.decorColor} />
-          <InnerDoorLabel name={door.name} symbol={door.symbol} label={door.label} />
-
-          {/* Valance — ornate top edge visible as curtain rises */}
-          <div
-            className="absolute bottom-0 left-0 right-0 pointer-events-none"
-            style={{
-              height: "18px",
-              background: "linear-gradient(180deg, transparent 0%, rgba(109,40,217,0.18) 60%, rgba(109,40,217,0.35) 100%)",
-              boxShadow: "0 4px 18px 2px rgba(109,40,217,0.22)",
-            }}
-          />
-
-          {/* Fabric sheen — subtle diagonal highlight suggesting draped cloth */}
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background:
-                "repeating-linear-gradient(175deg, transparent 0px, transparent 38px, rgba(255,255,255,0.04) 39px, rgba(255,255,255,0.04) 42px)",
-            }}
-          />
-        </motion.div>
+        <FemaleTheaterCurtain isOpening={isOpening} onDone={onOpenDone} />
       )}
 
       {/* ─ UNISEX: door fades + star explosion ─ */}
